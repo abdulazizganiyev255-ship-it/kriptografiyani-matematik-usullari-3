@@ -21,6 +21,7 @@ for(const [width,height] of [[390,844],[1440,960]]){
  await page.addScriptTag({content:axe});
  const scan=await page.evaluate(async()=>{const r=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
  await fs.writeFile('evidence/'+width+'-axe.json',JSON.stringify(scan,null,2));
+ assert.deepEqual(scan,[],JSON.stringify(scan));
  const input=page.getByLabel('Tekshiriladigan natural son (n)');
  await input.fill('561');
  await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click();

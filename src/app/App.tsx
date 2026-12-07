@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Sidebar, type ApiHealthState, type AppPage } from '../components/layout/Sidebar'
 import { TopBar } from '../components/layout/TopBar'
 import type { CheckResponse } from '../domain/contracts'
@@ -9,7 +9,7 @@ import {
   validateIntegerString,
   validateRoundCount,
 } from '../domain/validation'
-import { BenchmarkPage } from '../pages/BenchmarkPage'
+const BenchmarkPage = lazy(() => import('../pages/BenchmarkPage').then(m => ({default:m.BenchmarkPage})))
 import { PrimalityPage } from '../pages/PrimalityPage'
 import { api, ApiClientError } from '../services/api'
 
@@ -166,7 +166,7 @@ export default function App() {
             onOpenBenchmark={() => handleSelectPage('compare')}
           />
         ) : (
-          <BenchmarkPage inheritedRounds={safeRounds} />
+          <Suspense fallback={<div className="workspace panel-loading" role="status">Laboratoriya yuklanmoqda…</div>}><BenchmarkPage inheritedRounds={safeRounds} /></Suspense>
         )}
       </div>
     </div>

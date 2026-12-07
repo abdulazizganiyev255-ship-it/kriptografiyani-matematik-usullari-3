@@ -2519,3 +2519,9 @@ html { scroll-padding-top:18px; }
  .carmichael-lab .fixed-outcome-head { flex-wrap:wrap; }
 }
 @media(prefers-reduced-motion:reduce) { .pg-enter,.story-stage-enter { animation:none!important; } }
+
+/* G07.1: long numeric evidence must wrap without hiding content or page overflow. */
+.verdict-banner,.verdict-readout,.verdict-full-number,.verdict-identity>div,.prefilter-evidence,.trace-controls,.trace-full-value { min-width:0;max-width:100%; }
+.verdict-explanation,.prefilter-evidence-body,.inline-notice>span,.verdict-full-number code,.trace-full-value code { overflow-wrap:anywhere;word-break:break-word;white-space:normal;min-width:0; }
+.verdict-full-number code { max-height:18rem;overflow:auto; }
+.panel-loading { min-height:112px;display:grid;place-items:center;color:var(--text-muted); }

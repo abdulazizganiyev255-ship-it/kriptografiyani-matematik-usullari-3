@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, lazy, Suspense, useState } from 'react'
 import { BookOpen, Play } from 'lucide-react'
 import { InlineNotice } from '../components/feedback/InlineNotice'
 import type { CheckResponse } from '../domain/contracts'
@@ -13,9 +13,9 @@ import {
 import { CarmichaelSection } from '../features/carmichael/CarmichaelSection'
 import { AlgorithmComparison } from '../features/primality/AlgorithmComparison'
 import { InputWorkbench } from '../features/primality/InputWorkbench'
-import { RuntimeChart } from '../features/primality/RuntimeChart'
+const RuntimeChart = lazy(() => import('../features/primality/RuntimeChart').then(m => ({default:m.RuntimeChart})))
 import { VerdictBanner } from '../features/primality/VerdictBanner'
-import { ProbabilityExplorer } from '../features/probability/ProbabilityExplorer'
+const ProbabilityExplorer = lazy(() => import('../features/probability/ProbabilityExplorer').then(m => ({default:m.ProbabilityExplorer})))
 import { RoundExplorer } from '../features/round-explorer/RoundExplorer'
 
 type ResultDetailView = 'math' | 'algorithms' | 'probability'
@@ -200,7 +200,7 @@ export function PrimalityPage({
             <div id="pre-math-panel" role="tabpanel" aria-labelledby="pre-math-tab"><RoundExplorer key="educational-only" data={null} /></div>
           ) : (
             <div id="pre-probability-panel" className="observatory-stack" role="tabpanel" aria-labelledby="pre-probability-tab">
-              <ProbabilityExplorer initialK={safeRounds} />
+              <Suspense fallback={<div className="surface-panel panel-loading" role="status">Grafik yuklanmoqda…</div>}><ProbabilityExplorer initialK={safeRounds} /></Suspense>
               <CarmichaelSection rounds={safeRounds} />
             </div>
           )}
@@ -285,13 +285,13 @@ export function PrimalityPage({
           {detailView === 'algorithms' && (
             <div id="result-algorithms-panel" className="observatory-stack" role="tabpanel" aria-labelledby="result-algorithms-tab">
               <AlgorithmComparison results={result.algorithms} />
-              <RuntimeChart results={result.algorithms} />
+              <Suspense fallback={<div className="surface-panel panel-loading" role="status">Grafik yuklanmoqda…</div>}><RuntimeChart results={result.algorithms} /></Suspense>
             </div>
           )}
 
           {detailView === 'probability' && (
             <div id="result-probability-panel" className="observatory-stack" role="tabpanel" aria-labelledby="result-probability-tab">
-              <ProbabilityExplorer initialK={safeRounds} />
+              <Suspense fallback={<div className="surface-panel panel-loading" role="status">Grafik yuklanmoqda…</div>}><ProbabilityExplorer initialK={safeRounds} /></Suspense>
               <CarmichaelSection rounds={safeRounds} />
             </div>
           )}

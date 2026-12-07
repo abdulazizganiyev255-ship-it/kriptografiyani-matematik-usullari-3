@@ -518,7 +518,6 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
                         onClick={() => setStep(node.stepIndex)}
                         aria-current={isActive ? 'step' : undefined}
                         title={`${node.label} = ${node.residue}`}
-                        aria-label={`${node.label} = ${smallNumber(node.residue, 8)}, ${tagText}`}
                       >
                         <span className="residue-node-label">{node.label}</span>
                         <span className="residue-node-value mono">{smallNumber(node.residue, 8)}</span>

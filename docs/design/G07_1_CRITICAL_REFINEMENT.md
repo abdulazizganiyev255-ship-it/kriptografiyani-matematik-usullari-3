@@ -1,0 +1,3 @@
+# G07.1 critical refinement
+
+G07 first run 47799788250: 16/18 API/UI tests, 5/5 cumulative viewport flows, Lighthouse mobile 59 desktop 87, accessibility 100 best practices 100 SEO 91. 2048 digit overflow caused by unbroken numeric evidence in result and prefilter text; enforce wrapping on the relevant components, keep exact numeric data. Heavy charts (480 KB uncompressed) previously eagerly imported; lazy-load benchmark page and chart modules with loading states. External font stylesheet no longer blocks first paint; same typography retained. Remove redundant residue node accessible name so native text is used. Add valid robots.txt. No API or dependency edits; thresholds and assertions unchanged; diagnostics enhanced. Re-run full gate. No production promotion.

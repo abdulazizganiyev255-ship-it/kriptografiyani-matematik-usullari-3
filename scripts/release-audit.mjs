@@ -31,7 +31,7 @@ for(const [width,height] of [[390,844],[1440,960]]){
  const result=page.locator('.verdict-banner.composite');await result.waitFor()
  await result.getByText('To‘liq sonni ko‘rish',{exact:true}).click()
  assert.equal(await result.locator('.verdict-full-number code').innerText(),n)
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+ const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-scroll,.residue-chain,.math-expression')).map(e=>({tag:e.tagName,cls:e.className?.toString().slice(0,100),right:Math.round(e.getBoundingClientRect().right)})).slice(0,20)}));assert.equal(overflow.scroll,width,JSON.stringify(overflow))
  const [download]=await Promise.all([page.waitForEvent('download'),result.getByRole('button',{name:'Natijani yuklab olish (JSON)'}).click()])
  const json=JSON.parse(await fs.readFile(await download.path(),'utf8'));assert.equal(json.n,n)
  assert.equal(await page.locator('.verdict-banner').evaluate(el=>getComputedStyle(el).animationName),'none')

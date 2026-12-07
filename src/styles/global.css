@@ -2351,3 +2351,5 @@ body { background-color: var(--bg-canvas); background-image: radial-gradient(ell
  .verdict-readout { padding:12px; }
  .algorithm-metrics > div { padding:12px; }
 }
+
+.algorithm-metrics dd.algorithm-round-detail { margin:0; font-weight:400; font-size:12px; }

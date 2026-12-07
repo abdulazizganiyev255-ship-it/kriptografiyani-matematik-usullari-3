@@ -1,0 +1,36 @@
+name: Production acceptance audit
+on:
+  push:
+    branches: ['audit/production-gate']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser audit dependencies
+        run: |
+          mkdir -p /tmp/primeguard-audit
+          cp scripts/production-audit.mjs /tmp/primeguard-audit/
+          cd /tmp/primeguard-audit
+          npm install --no-save playwright@1.51.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium
+      - name: Run live production and viewport checks
+        run: |
+          cd /tmp/primeguard-audit
+          node production-audit.mjs
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-audit-evidence
+          path: /tmp/primeguard-audit/evidence
+          retention-days: 14

@@ -2555,3 +2555,20 @@ html { scroll-padding-top:18px; }
  .long-evidence-verdict .verdict-next-paths .text-link-btn { text-align:left;min-width:0;font-size:12px;line-height:1.3; }
  .long-evidence-verdict .verdict-next-paths .text-link-btn:last-child { grid-column:1/-1; }
 }
+
+/* G09.1 — reflow after results on narrow CSS viewports, not viewport clipping. */
+.evidence-full-text:focus-visible { outline:2px solid var(--accent-primary); outline-offset:2px; }
+.evidence-full-text { overscroll-behavior:contain; }
+@media (max-width:359px) {
+ .verdict-top,.verdict-identity,.verdict-actions,.verdict-next-paths,.prefilter-evidence-head,.math-studio .panel-header,.math-studio .explorer-head-actions { min-width:0;max-width:100%; }
+ .verdict-identity > div:last-child,.prefilter-evidence-head strong,.math-studio .panel-header > div { min-width:0;overflow-wrap:anywhere; }
+ .prefilter-evidence .btn-secondary,.verdict-actions .btn-secondary { max-width:100%;min-width:0;white-space:normal;line-height:1.35;padding:8px 10px;min-height:44px; }
+ .prefilter-evidence .btn-secondary svg,.prefilter-evidence-head svg,.verdict-actions .btn-secondary svg { flex-shrink:0; }
+ .verdict-next-paths .text-link-btn { max-width:100%;min-width:0;white-space:normal;text-align:left; }
+ .math-studio .trace-controls { grid-template-columns:minmax(0,1fr); }
+ .math-studio .control-group,.math-studio .select-input,.math-studio .number-small-input { min-width:0;max-width:100%; }
+ .math-studio .explorer-head-actions .segmented { max-width:100%;min-width:0; }
+ .math-studio .explorer-head-actions .segmented button { white-space:normal;min-width:0;padding-inline:8px; }
+ .algorithm-comparison .algorithm-formula-stage { display:flex;justify-content:safe center;min-width:0; }
+ .algorithm-comparison .algorithm-formula-stage .math-formula-slot { min-width:0;max-width:100%; }
+}

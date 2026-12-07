@@ -21,8 +21,9 @@ async function run(name,viewport,fn){
   await page.screenshot({path:'evidence/'+name+'-failure.png',animations:'disabled'}).catch(()=>{})
  }finally{await page.close()}
 }
-async function noOverflow(page){
- const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}))
+async function noOverflow(page,stage='unspecified'){
+ const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-scroll,.residue-chain,.math-expression,.trace-step-list')).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)})).slice(0,20)}))
+ await fs.writeFile('evidence/reflow-'+stage+'.json',JSON.stringify(layout,null,2))
  assert.equal(layout.scroll,layout.width,JSON.stringify(layout))
 }
 async function focusState(page){
@@ -38,15 +39,15 @@ async function focusState(page){
  })
 }
 await run('reflow-320',{width:320,height:800},async page=>{
- await noOverflow(page)
+ await noOverflow(page,'320-initial')
  await page.screenshot({path:'evidence/320-initial.png',fullPage:true,animations:'disabled'})
  await page.getByLabel('Tekshiriladigan natural son (n)').fill('561')
  await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click()
  await page.locator('.verdict-banner.composite').waitFor()
- await noOverflow(page)
+ await noOverflow(page,'320-verdict')
  await page.getByRole('tab',{name:'Algoritmlar',exact:true}).click()
  await page.locator('.algorithm-result-card').first().waitFor()
- await noOverflow(page)
+ await noOverflow(page,'320-algorithms')
  await page.screenshot({path:'evidence/320-result.png',fullPage:true,animations:'disabled'})
 })
 await run('keyboard-desktop',{width:1440,height:960},async page=>{
@@ -96,9 +97,16 @@ await run('long-evidence-keyboard',{width:390,height:844},async page=>{
  const evidence=result.locator('.evidence-full-text');await evidence.waitFor()
  await page.keyboard.press('Tab')
  assert.ok(await evidence.evaluate(el=>el===document.activeElement))
+ const before=await evidence.evaluate(el=>({top:el.scrollTop,height:el.clientHeight,scrollHeight:el.scrollHeight}))
+ assert.ok(before.scrollHeight>before.height,'Evidence must be scrollable')
  await page.keyboard.press('PageDown')
- assert.ok(await evidence.evaluate(el=>el.scrollTop>0))
- await noOverflow(page)
+ await page.waitForFunction(()=>document.querySelector('.verdict-banner .evidence-full-text').scrollTop>0,undefined,{timeout:3000})
+ const after=await evidence.evaluate(el=>({top:el.scrollTop,height:el.clientHeight,scrollHeight:el.scrollHeight}))
+ await fs.writeFile('evidence/evidence-keyboard-scroll.json',JSON.stringify({before,after},null,2))
+ assert.ok(after.top>before.top)
+ await page.keyboard.press('Home')
+ await page.waitForFunction(()=>document.querySelector('.verdict-banner .evidence-full-text').scrollTop===0,undefined,{timeout:3000})
+ await noOverflow(page,'390-long-evidence')
  await page.addScriptTag({content:axe})
  const scan=await page.evaluate(async()=>{const r=await window.axe.run('.verdict-banner',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))})
  await fs.writeFile('evidence/long-evidence-axe.json',JSON.stringify(scan,null,2))

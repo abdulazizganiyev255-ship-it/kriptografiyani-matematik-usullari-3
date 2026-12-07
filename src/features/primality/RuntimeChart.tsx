@@ -28,16 +28,16 @@ export function RuntimeChart({ results }: RuntimeChartProps) {
       <div style={{ width: '100%', height: 280 }}>
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={chartData} margin={{ top: 16, right: 12, bottom: 8, left: -12 }}>
-            <CartesianGrid stroke="#252D39" strokeDasharray="3 4" vertical={false} />
+            <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" vertical={false} />
             <XAxis
               dataKey="name"
-              stroke="#9BA9BC"
+              stroke="var(--text-secondary)"
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 12.5 }}
             />
             <YAxis
-              stroke="#9BA9BC"
+              stroke="var(--text-secondary)"
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 12 }}
@@ -46,10 +46,10 @@ export function RuntimeChart({ results }: RuntimeChartProps) {
             <Tooltip
               formatter={value => [formatTime(Number(value ?? 0)), 'Vaqt']}
               contentStyle={{
-                background: '#1C232D',
-                border: '1px solid #343F50',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border-strong)',
                 borderRadius: 8,
-                color: '#E8EDF4',
+                color: 'var(--text-primary)',
                 fontSize: 13,
               }}
             />

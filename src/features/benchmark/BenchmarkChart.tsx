@@ -77,10 +77,10 @@ export function BenchmarkChart({
 
   const commonChildren = (
     <>
-      <CartesianGrid stroke="#252D39" strokeDasharray="3 4" vertical={false} />
-      <XAxis dataKey="bit" stroke="#9BA9BC" tickLine={false} tick={{ fontSize: 12.5 }} />
+      <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" vertical={false} />
+      <XAxis dataKey="bit" stroke="var(--text-secondary)" tickLine={false} tick={{ fontSize: 12.5 }} />
       <YAxis
-        stroke="#9BA9BC"
+        stroke="var(--text-secondary)"
         tickLine={false}
         tick={{ fontSize: 12 }}
         unit=" ms"
@@ -97,10 +97,10 @@ export function BenchmarkChart({
           ]
         }}
         contentStyle={{
-          background: '#1C232D',
-          border: '1px solid #343F50',
+          background: 'var(--bg-elevated)',
+          border: '1px solid var(--border-strong)',
           borderRadius: 8,
-          color: '#E8EDF4',
+          color: 'var(--text-primary)',
           fontSize: 12.5,
         }}
       />

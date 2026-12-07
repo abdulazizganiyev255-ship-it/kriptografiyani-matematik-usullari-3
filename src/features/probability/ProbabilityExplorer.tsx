@@ -122,22 +122,22 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
               <div style={{ width: '100%', height: 290 }}>
                 <ResponsiveContainer width="100%" height={290}>
                   <LineChart data={curveData} margin={{ top: 12, right: 16, bottom: 12, left: 0 }}>
-                    <CartesianGrid stroke="#252D39" strokeDasharray="3 4" />
+                    <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" />
                     <XAxis
                       dataKey="k"
-                      stroke="#9BA9BC"
+                      stroke="var(--text-secondary)"
                       tickLine={false}
                       tick={{ fontSize: 12 }}
                       label={{
                         value: 'Raundlar soni (k)',
                         position: 'insideBottom',
                         offset: -6,
-                        fill: '#9BA9BC',
+                        fill: 'var(--text-secondary)',
                         fontSize: 12,
                       }}
                     />
                     <YAxis
-                      stroke="#9BA9BC"
+                      stroke="var(--text-secondary)"
                       tickLine={false}
                       tick={{ fontSize: 12 }}
                       tickFormatter={val => (val === 0 ? '10⁰' : `10⁻${Math.round(val)}`)}
@@ -145,7 +145,7 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
                         value: 'Logarifmik chegara',
                         angle: -90,
                         position: 'insideLeft',
-                        fill: '#9BA9BC',
+                        fill: 'var(--text-secondary)',
                         fontSize: 12,
                       }}
                     />
@@ -155,10 +155,10 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
                         return [props.payload.mrLabel, 'Miller–Rabin (≤ 4⁻ᵏ)']
                       }}
                       contentStyle={{
-                        background: '#1C232D',
-                        border: '1px solid #343F50',
+                        background: 'var(--bg-elevated)',
+                        border: '1px solid var(--border-strong)',
                         borderRadius: 8,
-                        color: '#E8EDF4',
+                        color: 'var(--text-primary)',
                         fontSize: 12.5,
                       }}
                     />

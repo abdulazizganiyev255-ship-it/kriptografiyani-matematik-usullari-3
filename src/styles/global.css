@@ -41,7 +41,7 @@ button:disabled {
 }
 
 ::selection {
-  background: rgba(130, 180, 255, 0.28);
+  background: rgba(215, 234, 161, 0.28);
   color: var(--text-primary);
 }
 
@@ -134,7 +134,7 @@ button:disabled {
   place-items: center;
   border-radius: var(--radius-sm);
   background: var(--accent-tint);
-  border: 1px solid rgba(130, 180, 255, 0.3);
+  border: 1px solid rgba(215, 234, 161, 0.3);
   color: var(--accent-primary);
   flex-shrink: 0;
 }
@@ -200,7 +200,7 @@ button:disabled {
 
 .nav-item.active {
   background: var(--accent-tint);
-  border-color: rgba(130, 180, 255, 0.34);
+  border-color: rgba(215, 234, 161, 0.34);
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -646,7 +646,7 @@ button:disabled {
 
 .btn-secondary:hover:not(:disabled) {
   border-color: var(--accent-primary);
-  background: rgba(130, 180, 255, 0.08);
+  background: rgba(215, 234, 161, 0.08);
 }
 
 .btn-secondary.is-confirmed {
@@ -1006,7 +1006,7 @@ button:disabled {
 .status-inline.info {
   color: var(--accent-primary);
   background: var(--accent-tint);
-  border: 1px solid rgba(130, 180, 255, 0.3);
+  border: 1px solid rgba(215, 234, 161, 0.3);
 }
 
 .early-stop-hint {
@@ -1066,7 +1066,7 @@ button:disabled {
 
 .detail-tab-btn.active {
   background: var(--accent-tint);
-  border-color: rgba(130, 180, 255, 0.34);
+  border-color: rgba(215, 234, 161, 0.34);
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -1293,7 +1293,7 @@ button:disabled {
 
 .trace-step-btn.active {
   background: var(--accent-tint);
-  border-color: rgba(130, 180, 255, 0.36);
+  border-color: rgba(215, 234, 161, 0.36);
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -1924,7 +1924,7 @@ button:disabled {
 
 .inline-notice.info {
   background: var(--accent-tint);
-  border: 1px solid rgba(130, 180, 255, 0.34);
+  border: 1px solid rgba(215, 234, 161, 0.34);
   color: var(--text-primary);
 }
 

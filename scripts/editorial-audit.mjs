@@ -139,6 +139,11 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  const [download]=await Promise.all([page.waitForEvent('download'),stats.getByRole('button',{name:'Ilmiy hisobot JSON'}).click()]);
  const payload=JSON.parse(await fs.readFile(await download.path(),'utf8'));
  assert.equal(payload.rows.length,4);assert.equal(payload.trials_log.length,12);assert.deepEqual(payload.config.bit_sizes,[64]);
+ for(const [name,filename,lines] of [['Umumiy CSV','primeguard_benchmark.csv',5],['Xom o‘lchovlar CSV','primeguard_benchmark_trials.csv',13]]){
+ const [csv]=await Promise.all([page.waitForEvent('download'),stats.getByRole('button',{name,exact:true}).click()]);
+ assert.equal(csv.suggestedFilename(),filename);
+ const content=await fs.readFile(await csv.path(),'utf8');assert.equal(content.trim().split(/\r?\n/).length,lines);
+ }
  await consolePanel.getByRole('textbox',{name:'Raundlar (5–64)'}).fill('6');
  assert.ok(await page.getByText('Parametrlar o‘zgardi. Quyidagi hisobot oldingi tajribaga tegishli.',{exact:true}).isVisible());
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);

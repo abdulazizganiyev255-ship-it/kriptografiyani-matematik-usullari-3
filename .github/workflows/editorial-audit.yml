@@ -1,7 +1,7 @@
 name: Editorial frontend verification
 on:
   push:
-    branches: ['design/editorial-html', 'design/g01-foundation-console', 'design/g02-navigation-controls', 'design/g03-verdict-cards', 'design/g04-math-studio', 'design/g05-data-visualization', 'design/g06-composition-refinement']
+    branches: ['design/editorial-html', 'design/g01-foundation-console', 'design/g02-navigation-controls', 'design/g03-verdict-cards', 'design/g04-math-studio', 'design/g05-data-visualization', 'design/g06-composition-refinement', 'design/g07-release-acceptance']
 permissions:
   contents: read
 jobs:
@@ -22,16 +22,27 @@ jobs:
       - name: Browser setup
         run: |
           mkdir -p /tmp/editorial-audit
-          cp scripts/editorial-audit.mjs /tmp/editorial-audit/
+          cp scripts/editorial-audit.mjs scripts/release-audit.mjs /tmp/editorial-audit/
           cd /tmp/editorial-audit
           npm install --no-save playwright@1.51.1 axe-core@4.10.3
           npx playwright install --with-deps chromium
       - name: Render and verify
         run: |
-          npm run dev > /tmp/editorial-server.log 2>&1 &
+          npm run start > /tmp/editorial-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 1; done
           cd /tmp/editorial-audit
           node editorial-audit.mjs
+          node release-audit.mjs
+      - name: Lighthouse production measurement
+        if: always()
+        run: |
+          cd /tmp/editorial-audit
+          npm install --no-save lighthouse@12.6.0
+          export CHROME_PATH=$(find "$HOME/.cache/ms-playwright" -path '*/chrome-linux/chrome' -type f | head -n1)
+          test -x "$CHROME_PATH"
+          npx --no-install lighthouse http://127.0.0.1:3000 --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=evidence/lighthouse-mobile
+          npx --no-install lighthouse http://127.0.0.1:3000 --preset=desktop --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=evidence/lighthouse-desktop
+          node --input-type=module -e 'import fs from "node:fs";const results={};for(const mode of ["mobile","desktop"]){const r=JSON.parse(fs.readFileSync("evidence/lighthouse-"+mode+".report.json","utf8"));results[mode]=Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score]));}fs.writeFileSync("evidence/lighthouse-summary.json",JSON.stringify(results,null,2));console.log(JSON.stringify(results));if(results.mobile.performance<0.8||results.desktop.performance<0.9||Object.values(results).some(r=>r.accessibility<0.95||r["best-practices"]<0.9||r.seo<0.9))process.exit(1)'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

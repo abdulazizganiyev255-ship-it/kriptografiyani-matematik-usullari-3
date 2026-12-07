@@ -1,0 +1,39 @@
+name: Editorial frontend verification
+on:
+  push:
+    branches: ['design/editorial-html']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+      - name: Browser setup
+        run: |
+          mkdir -p /tmp/editorial-audit
+          cp scripts/editorial-audit.mjs /tmp/editorial-audit/
+          cd /tmp/editorial-audit
+          npm install --no-save playwright@1.51.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium
+      - name: Render and verify
+        run: |
+          npm run dev > /tmp/editorial-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 1; done
+          cd /tmp/editorial-audit
+          node editorial-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editorial-evidence
+          path: /tmp/editorial-audit/evidence

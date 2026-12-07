@@ -22,8 +22,8 @@ export const ALGO_COLORS: Record<AlgorithmName, string> = {
 }
 
 export const ALGO_HEX_COLORS: Record<AlgorithmName, string> = {
-  Fermat: '#A78BFA',
-  'Miller-Rabin': '#82B4FF',
+  Fermat: '#C5ACF4',
+  'Miller-Rabin': '#8FDDC6',
 }
 
 export function formatTime(ms: number): string {

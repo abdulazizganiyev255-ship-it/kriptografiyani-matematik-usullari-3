@@ -106,6 +106,10 @@ export function PrimalityPage({
           tekshiring, haqiqiy raund qadamlarini ko‘ring va nazariy xatolik chegaralarini tahlil
           qiling.
         </p>
+        <div className="proof-methods" aria-label="Tublik mezonlari">
+          <div className="proof-method"><strong>01 / Ferma</strong><code>aⁿ⁻¹ ≡ 1 (mod n)</code><small>Murakkablik guvohini izlash</small></div>
+          <div className="proof-method"><strong>02 / Miller–Rabin</strong><code>n − 1 = 2ˢ · d</code><small>Kuchli tublik sinovi va kvadratlash zanjiri</small></div>
+        </div>
       </header>
 
       <div className="layer-divider" aria-hidden="true">

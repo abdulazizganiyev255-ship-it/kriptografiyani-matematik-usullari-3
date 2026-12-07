@@ -2525,3 +2525,8 @@ html { scroll-padding-top:18px; }
 /* Keep mathematical content legible throughout transitions. */
 .math-formula-placeholder { display:block;white-space:normal;overflow-wrap:anywhere;min-height:1.4em;font-family:var(--font-mono);font-size:.9em; }
 .math-formula-slot { min-width:0;max-width:100%; }
+
+/* G07.4 — progressive disclosure for arbitrarily long evidence. */
+.evidence-disclosure { min-width:0;max-width:100%;margin:8px 0; }
+.evidence-disclosure summary { color:var(--accent-primary);cursor:pointer;font-size:13px;min-height:32px;padding:6px 0; }
+.evidence-full-text { display:block;max-height:12rem;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;padding:10px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:8px;font:12px/1.5 var(--font-mono); }

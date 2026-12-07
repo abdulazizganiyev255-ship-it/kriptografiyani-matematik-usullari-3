@@ -1,0 +1,3 @@
+# G07.4 visual refinement
+
+G07.3 commit f898656: CI 47803948938 SUCCESS, 31 unit, 19 release, 5 viewport flows, 30 axe reports zero violations, 52 screenshots. Lighthouse mobile and desktop 99 performance, 100 other categories; synthetic local compressed delivery, not field metrics. Inspection of 390-2048-digit.png exposed excessive vertical evidence despite passing horizontal overflow. Introduce bounded progressive disclosure preserving exact full explanation and JSON; test collapsed height, scrollable exact content, and export equality. All original gates unchanged. Main remains untouched. Manual real-device and independent visual acceptance remain open.

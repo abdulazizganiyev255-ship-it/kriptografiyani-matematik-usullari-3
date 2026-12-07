@@ -30,11 +30,14 @@ for(const [width,height] of [[390,844],[1440,960]]){
  await input.fill(n)
  await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click()
  const result=page.locator('.verdict-banner.composite');await result.waitFor()
+ assert.ok(await result.evaluate(el=>el.getBoundingClientRect().height<700),'Collapsed verdict must stay compact');
+ const explanation=result.locator('.evidence-disclosure');assert.equal(await explanation.count(),1);assert.equal(await explanation.getAttribute('open'),null);
+ await explanation.locator('summary').click();assert.ok(await explanation.locator('.evidence-full-text').isVisible());assert.ok(await explanation.locator('.evidence-full-text').evaluate(el=>el.clientHeight<=192));
  await result.getByText('To‘liq sonni ko‘rish',{exact:true}).click()
  assert.equal(await result.locator('.verdict-full-number code').innerText(),n)
  const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-scroll,.residue-chain,.math-expression')).map(e=>({tag:e.tagName,cls:e.className?.toString().slice(0,100),right:Math.round(e.getBoundingClientRect().right)})).slice(0,20)}));assert.equal(overflow.scroll,width,JSON.stringify(overflow))
  const [download]=await Promise.all([page.waitForEvent('download'),result.getByRole('button',{name:'Natijani yuklab olish (JSON)'}).click()])
- const json=JSON.parse(await fs.readFile(await download.path(),'utf8'));assert.equal(json.n,n)
+ const json=JSON.parse(await fs.readFile(await download.path(),'utf8'));assert.equal(json.n,n);assert.equal(await explanation.locator('.evidence-full-text').textContent(),json.explanation);await explanation.locator('summary').click();assert.equal(await explanation.getAttribute('open'),null)
  assert.equal(await page.locator('.verdict-banner').evaluate(el=>getComputedStyle(el).animationName),'none')
  await result.screenshot({path:'evidence/'+width+'-2048-digit.png',animations:'disabled'})
  assert.deepEqual(errors,[])

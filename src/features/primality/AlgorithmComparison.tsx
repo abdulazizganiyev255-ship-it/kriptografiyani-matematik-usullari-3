@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, ChevronDown, ChevronUp, CircleAlert, Scale } from 'lucide-react'
+import { EvidenceText } from '../../components/controls/EvidenceText'
 import { MathFormula } from '../../components/controls/MathFormula'
 import type { AlgorithmName, AlgorithmResult } from '../../domain/contracts'
 import { ALGO_FORMULAS, ALGO_HEX_COLORS, ALGO_LABELS, formatErrorBoundDisplay, formatTime, smallNumber } from '../../domain/mathFormat'
@@ -47,7 +48,7 @@ export function AlgorithmComparison({ results }: AlgorithmComparisonProps) {
                 {isOpen ? 'Dalillarni yashirish' : 'Matematik dalillarni ko‘rish'}{isOpen ? <ChevronUp size={16} aria-hidden="true"/> : <ChevronDown size={16} aria-hidden="true"/>}
               </button>
               <div id={detailId} hidden={!isOpen} className="algorithm-evidence">
-                {lastLog ? <><strong>Oxirgi qayd ({lastLog.round_idx}-raund)</strong><div className="mono">{lastLog.expression} → {lastLog.computed_value}</div><p>{lastLog.note}</p></> : <p>{item.prefilter_detail || 'Dastlabki bo‘linish yoki kichik tublar jadvali orqali natija aniqlandi; tasodifiy asos tanlanmadi.'}</p>}
+                {lastLog ? <><strong>Oxirgi qayd ({lastLog.round_idx}-raund)</strong><div className="mono">{lastLog.expression} → {lastLog.computed_value}</div><p>{lastLog.note}</p></> : <EvidenceText text={item.prefilter_detail || 'Dastlabki bo‘linish yoki kichik tublar jadvali orqali natija aniqlandi; tasodifiy asos tanlanmadi.'}/>}
               </div>
             </article>
           )

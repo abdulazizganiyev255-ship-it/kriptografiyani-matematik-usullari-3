@@ -10,6 +10,7 @@ import {
   Scale,
   ShieldCheck,
 } from 'lucide-react'
+import { EvidenceText } from '../../components/controls/EvidenceText'
 import type { CheckResponse } from '../../domain/contracts'
 import { ALGO_LABELS, smallNumber, verdictTitle } from '../../domain/mathFormat'
 
@@ -114,7 +115,7 @@ export function VerdictBanner({
               {evidenceLabel}
             </div>
             <h2 className="verdict-title">{verdictTitle(result.verdict)}</h2>
-            <p className="verdict-explanation">{result.explanation}</p>
+            <EvidenceText key={result.n} text={result.explanation} className="verdict-explanation" />
           </div>
         </div>
 

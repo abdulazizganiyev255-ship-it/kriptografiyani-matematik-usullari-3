@@ -1,5 +1,6 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Play, RotateCcw, ShieldAlert } from 'lucide-react'
+import { EvidenceText } from '../../components/controls/EvidenceText'
 import { MathFormula } from '../../components/controls/MathFormula'
 import { InlineNotice } from '../../components/feedback/InlineNotice'
 import type {
@@ -356,13 +357,11 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
                     : 'Ehtimoliy raundlar bajarilmadi'}
                 </strong>
               </div>
-              <p className="prefilter-evidence-body">
-                {selected?.prefilter_detail
+              <EvidenceText key={`${data?.n}:${algorithm}`} className="prefilter-evidence-body" text={selected?.prefilter_detail
                   ? selected.prefilter_detail
                   : selected?.pre_filtered
                     ? 'Natija dastlabki kichik tub sonlarga bo‘linishda aniqlandi, shu bois tasodifiy raundlar bajarilmadi.'
-                    : 'Bu son uchun ehtimoliy raundlar bajarilmadi (masalan, juft son yoki kichik chegara qiymati).'}
-              </p>
+                    : 'Bu son uchun ehtimoliy raundlar bajarilmadi (masalan, juft son yoki kichik chegara qiymati).'} />
               <button
                 type="button"
                 className="btn-secondary"

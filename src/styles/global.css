@@ -56,11 +56,9 @@ button:disabled {
 
 @keyframes pgSettle {
   from {
-    opacity: 0;
     transform: translate3d(0, 6px, 0);
   }
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
@@ -71,11 +69,9 @@ button:disabled {
 
 @keyframes pgStepSettle {
   from {
-    opacity: 0;
     transform: translate3d(0, 4px, 0);
   }
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
@@ -2525,3 +2521,7 @@ html { scroll-padding-top:18px; }
 .verdict-explanation,.prefilter-evidence-body,.inline-notice>span,.verdict-full-number code,.trace-full-value code { overflow-wrap:anywhere;word-break:break-word;white-space:normal;min-width:0; }
 .verdict-full-number code { max-height:18rem;overflow:auto; }
 .panel-loading { min-height:112px;display:grid;place-items:center;color:var(--text-muted); }
+
+/* Keep mathematical content legible throughout transitions. */
+.math-formula-placeholder { display:block;white-space:normal;overflow-wrap:anywhere;min-height:1.4em;font-family:var(--font-mono);font-size:.9em; }
+.math-formula-slot { min-width:0;max-width:100%; }

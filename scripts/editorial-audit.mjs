@@ -67,6 +67,8 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  assert.ok(await compact.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Compact residue chain must fit');
  const allNodes=await nodes.evaluateAll(els=>els.map(el=>{const box=el.getBoundingClientRect();const parent=el.closest('.residue-chain').getBoundingClientRect();return box.left>=parent.left-1&&box.right<=parent.right+1}));
  assert.ok(allNodes.every(Boolean),'Every short-chain node must be visible');
+ await explorer.locator('.trace-inspector .math-formula-slot').first().scrollIntoViewIfNeeded();
+ await explorer.locator('.trace-inspector .katex').first().waitFor();
  await explorer.screenshot({path:'evidence/'+width+'-math-studio.png',animations:'disabled'});
  await explorer.getByRole('button',{name:/561 · a = 2/}).click();
  await explorer.locator('.trace-context').getByText('Ferma',{exact:true}).waitFor();

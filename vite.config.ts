@@ -8,13 +8,13 @@ export default defineConfig({
     port: 3000,
     allowedHosts: true,
   },
+  // Let Rollup preserve dynamic import boundaries. A forced charts chunk
+  // included shared React dependencies and was preloaded on the check page.
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          charts: ['recharts'],
-          math: ['katex'],
-          icons: ['lucide-react'],
+        manualChunks(id) {
+          if (id.includes('/node_modules/katex/')) return 'math'
         },
       },
     },

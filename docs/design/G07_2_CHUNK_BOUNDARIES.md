@@ -1,0 +1,3 @@
+# G07.2 chunk boundaries
+
+Run 47802120289: mobile performance 60, desktop 93, accessibility 100, best practices 96, SEO 100. Browser pageerror caused by literal backslashes in inline font handler. Lighthouse network trace still eagerly preloads 480758-byte charts chunk despite lazy components, due to manualChunks grouping of shared dependencies. Restore Rollup automatic splitting, retaining isolated KaTeX chunk, fix handler syntax. Assert no chart/benchmark feature chunk on initial view and retain all existing acceptance thresholds. Numeric overflow re-verification remains required; prior run did not reach release-audit script.

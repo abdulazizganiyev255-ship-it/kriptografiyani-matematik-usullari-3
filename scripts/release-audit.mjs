@@ -23,7 +23,7 @@ for(const [width,height] of [[390,844],[1440,960]]){
  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'})
  try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
- await page.goto(base,{waitUntil:'networkidle'})
+ const initialScripts=[];page.on('request',req=>{if(req.resourceType()==='script')initialScripts.push(req.url())});await page.goto(base,{waitUntil:'networkidle'});await page.locator('#candidate-input').waitFor();assert.ok(!initialScripts.some(url=>/\/(?:charts|BenchmarkPage|ProbabilityExplorer|RuntimeChart)-[^/]+\.js/.test(url)),JSON.stringify(initialScripts));await fs.writeFile('evidence/'+width+'-initial-scripts.json',JSON.stringify(initialScripts,null,2))
  const input=page.getByLabel('Tekshiriladigan natural son (n)');
  const n='8'.repeat(2048)
  await input.fill(n)

@@ -19,7 +19,7 @@ await test('repeated factorization',async()=>{const r=await post('/api/carmichae
 await test('production static compression',async()=>{const html=await (await fetch(base)).text();const src=html.match(/<script[^>]+src="([^"]+\.js)"/)?.[1];assert.ok(src);const response=await fetch(new URL(src,base),{headers:{'accept-encoding':'gzip'}});assert.equal(response.status,200);assert.equal(response.headers.get('content-encoding'),'gzip');assert.ok((await response.text()).length>0);const plain=await fetch(new URL(src,base),{headers:{'accept-encoding':'identity'}});assert.equal(plain.headers.get('content-encoding'),null);assert.equal(await plain.text(),await (await fetch(new URL(src,base),{headers:{'accept-encoding':'gzip'}})).text())})
 const browser=await chromium.launch();
 try{
-for(const [width,height] of [[390,844],[1440,960]]){
+for(const [width,height] of [[360,800],[390,844],[1440,960]]){
  await test('long integer, result export, reduced motion '+width,async()=>{
  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'})
  try{
@@ -30,7 +30,10 @@ for(const [width,height] of [[390,844],[1440,960]]){
  await input.fill(n)
  await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click()
  const result=page.locator('.verdict-banner.composite');await result.waitFor()
- assert.ok(await result.evaluate(el=>el.getBoundingClientRect().height<700),'Collapsed verdict must stay compact');
+ const heightEvidence=await result.evaluate(el=>({height:Math.round(el.getBoundingClientRect().height),parts:[...el.children].map(e=>({className:e.className,height:Math.round(e.getBoundingClientRect().height)}))}));
+ await fs.writeFile('evidence/'+width+'-long-verdict-layout.json',JSON.stringify(heightEvidence,null,2));
+ await result.screenshot({path:'evidence/'+width+'-2048-collapsed.png',animations:'disabled'});
+ assert.ok(heightEvidence.height<700,'Collapsed verdict must stay compact: '+JSON.stringify(heightEvidence));
  const explanation=result.locator('.evidence-disclosure');assert.equal(await explanation.count(),1);assert.equal(await explanation.getAttribute('open'),null);
  await explanation.locator('summary').click();assert.ok(await explanation.locator('.evidence-full-text').isVisible());assert.ok(await explanation.locator('.evidence-full-text').evaluate(el=>el.clientHeight<=192));
  await result.getByText('To‘liq sonni ko‘rish',{exact:true}).click()

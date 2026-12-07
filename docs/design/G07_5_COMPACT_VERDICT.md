@@ -1,0 +1,3 @@
+# G07.5 compact long verdict
+
+G07.4 b072f78 failed only collapsed verdict height at 390px (18/19 release tests; all five ordinary viewport flows, 31 unit, type/build, Lighthouse 99/99, other categories 100). Preserve the original <700px gate. Replace the long preview with an accurate verdict-specific summary and keep the complete original evidence in disclosure/JSON. Shorten only the visual number preview; exact title, full number, clipboard and export remain. Mobile long-evidence-only layout uses two-column actions, concise header and spacing; all touch actions retain 44px minimum. Add 360px long-number test and capture collapsed height breakdown and screenshot before assertion. No backend/dependency changes. Main untouched.

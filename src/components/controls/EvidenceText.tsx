@@ -1,9 +1,9 @@
 import { smallNumber } from '../../domain/mathFormat'
 
-export function EvidenceText({ text, className }: { text: string; className?: string }) {
+export function EvidenceText({ text, className, compactSummary }: { text: string; className?: string; compactSummary?: string }) {
   if (text.length <= 320 && !/\d{49,}/.test(text)) return <p className={className}>{text}</p>
   const compact = text.replace(/\d{49,}/g, value => smallNumber(value, 12))
-  const preview = compact.length > 260 ? compact.slice(0, 257) + '…' : compact
+  const preview = compactSummary ?? (compact.length > 260 ? compact.slice(0, 257) + '…' : compact)
   return <>
     <p className={className}>{preview}</p>
     <details className="evidence-disclosure">

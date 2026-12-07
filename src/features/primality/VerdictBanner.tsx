@@ -65,6 +65,13 @@ export function VerdictBanner({
       ? { label: `Murakkablik guvohi · ${ALGO_LABELS[witnessAlgorithm.algorithm]}`, value: witness.witness_a }
       : null
 
+  const longEvidence = result.explanation.length > 320 || /\d{49,}/.test(result.explanation)
+  const compactExplanation = result.verdict === 'composite'
+    ? 'Murakkablik matematik dalil bilan tasdiqlandi.'
+    : result.verdict === 'verified_prime'
+      ? 'Tublik deterministik tekshiruv bilan tasdiqlandi.'
+      : 'Sinovlar o‘tdi, ammo bu tublikning qat’iy isboti emas.'
+
   async function copyCandidate() {
     setActionError('')
     try {
@@ -100,7 +107,7 @@ export function VerdictBanner({
 
   return (
     <section
-      className={`verdict-banner pg-enter ${result.verdict}`}
+      className={`verdict-banner pg-enter ${result.verdict}${longEvidence ? ' long-evidence-verdict' : ''}`}
       aria-live="polite"
       aria-label="Yakuniy matematik xulosa"
     >
@@ -115,7 +122,7 @@ export function VerdictBanner({
               {evidenceLabel}
             </div>
             <h2 className="verdict-title">{verdictTitle(result.verdict)}</h2>
-            <EvidenceText key={result.n} text={result.explanation} className="verdict-explanation" />
+            <EvidenceText key={result.n} text={result.explanation} className="verdict-explanation" compactSummary={compactExplanation} />
           </div>
         </div>
 
@@ -141,7 +148,7 @@ export function VerdictBanner({
 
       <div className="verdict-readout">
         <span className="verdict-readout-label">Tekshirilgan son · n</span>
-        <div className="verdict-number" title={result.n}>{smallNumber(result.n, 22)}</div>
+        <div className="verdict-number" title={result.n}>{smallNumber(result.n, result.n.length > 48 ? 10 : 22)}</div>
         {result.n.length > 48 && <details className="verdict-full-number"><summary>To‘liq sonni ko‘rish</summary><code>{result.n}</code></details>}
       </div>
       <dl className="verdict-metrics tabular">

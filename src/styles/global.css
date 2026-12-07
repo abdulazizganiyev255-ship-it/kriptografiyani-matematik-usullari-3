@@ -2530,3 +2530,28 @@ html { scroll-padding-top:18px; }
 .evidence-disclosure { min-width:0;max-width:100%;margin:8px 0; }
 .evidence-disclosure summary { color:var(--accent-primary);cursor:pointer;font-size:13px;min-height:32px;padding:6px 0; }
 .evidence-full-text { display:block;max-height:12rem;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;padding:10px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:8px;font:12px/1.5 var(--font-mono); }
+
+/* G07.5 — preserve all actions and evidence while keeping long verdicts compact. */
+@media (max-width:610px) {
+ .long-evidence-verdict { padding:14px; }
+ .long-evidence-verdict .verdict-top { gap:10px; }
+ .long-evidence-verdict .verdict-icon-wrap { width:36px;height:36px; }
+ .long-evidence-verdict .verdict-identity { gap:8px; }
+ .long-evidence-verdict .verdict-heading-label { font-size:11px;line-height:1.35; }
+ .long-evidence-verdict .verdict-title { font-size:26px; }
+ .long-evidence-verdict .verdict-explanation { font-size:13px;line-height:1.45;margin-top:5px; }
+ .long-evidence-verdict .evidence-disclosure { margin:6px 0 0; }
+ .long-evidence-verdict .evidence-disclosure summary { padding:6px 8px;min-height:44px; }
+ .long-evidence-verdict .verdict-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
+ .long-evidence-verdict .verdict-actions .btn-secondary { min-width:0;white-space:normal;line-height:1.25;padding:6px;font-size:12px; }
+ .long-evidence-verdict .verdict-actions svg { flex-shrink:0; }
+ .long-evidence-verdict .verdict-readout { margin-top:12px;padding:10px; }
+ .long-evidence-verdict .verdict-number { font-size:20px;letter-spacing:-.035em; }
+ .long-evidence-verdict .verdict-full-number summary { min-height:44px;padding:6px 0; }
+ .long-evidence-verdict .verdict-metrics { margin-top:10px; }
+ .long-evidence-verdict .verdict-proof { margin-top:8px;padding:8px 10px; }
+ .long-evidence-verdict .verdict-next-paths { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-top:8px; }
+ .long-evidence-verdict .verdict-next-paths > span[aria-hidden] { display:none; }
+ .long-evidence-verdict .verdict-next-paths .text-link-btn { text-align:left;min-width:0;font-size:12px;line-height:1.3; }
+ .long-evidence-verdict .verdict-next-paths .text-link-btn:last-child { grid-column:1/-1; }
+}

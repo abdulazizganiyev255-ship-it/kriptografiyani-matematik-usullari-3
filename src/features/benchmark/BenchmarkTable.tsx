@@ -87,7 +87,7 @@ export function BenchmarkTable({ report }: BenchmarkTableProps) {
   }
 
   return (
-    <section className="surface-panel pg-enter" aria-label="Samaradorlik sinovi statistik jadvali">
+    <section className="surface-panel pg-enter benchmark-statistics" aria-label="Samaradorlik sinovi statistik jadvali">
       <div className="panel-header">
         <div>
           <h2>To‘liq statistik natijalar</h2>
@@ -146,8 +146,9 @@ export function BenchmarkTable({ report }: BenchmarkTableProps) {
         </div>
       )}
 
-      <div className="table-scroll">
-        <table className="data-table">
+      <p className="table-scroll-hint">Barcha ustunlarni ko‘rish uchun jadvalni yon tomonga suring.</p>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Statistik jadval">
+        <table className="data-table" aria-label="Samaradorlik statistikasi">
           <thead>
             <tr>
               <th>Bit</th>
@@ -171,7 +172,7 @@ export function BenchmarkTable({ report }: BenchmarkTableProps) {
                     : 'Ehtimoliy tub'}
                 </td>
                 <td>{ALGO_LABELS[row.Algorithm]}</td>
-                <td className="mono tabular">{formatTime(row.Median_Time_ms)}</td>
+                <td className="mono tabular median-cell">{formatTime(row.Median_Time_ms)}</td>
                 <td className="mono tabular">{formatTime(row.Avg_Time_ms)}</td>
                 <td className="mono tabular">{formatTime(row.Std_Dev_ms)}</td>
                 <td className="mono tabular">
@@ -204,7 +205,7 @@ export function BenchmarkTable({ report }: BenchmarkTableProps) {
             {config.trials} takrorlash · muhit: {config.runtime ?? 'nodejs-bigint'}
             {config.timestamp_iso ? ` · ${config.timestamp_iso}` : ''}
           </p>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Nomzodlar jadvali">
             <table className="data-table">
               <thead>
                 <tr>
@@ -228,6 +229,13 @@ export function BenchmarkTable({ report }: BenchmarkTableProps) {
                   </tr>
                 ))}
               </tbody>
+            </table>
+          </div>
+          <h3>Xom o‘lchovlar</h3>
+          <div className="table-scroll raw-trials" tabIndex={0} role="region" aria-label="Xom o‘lchovlar jadvali">
+            <table className="data-table" aria-label="Har bir o‘lchov natijasi">
+              <thead><tr><th>Bit</th><th>Nomzod</th><th>Algoritm</th><th>Takror</th><th>Vaqt</th><th>Raundlar</th><th>Xulosa</th></tr></thead>
+              <tbody>{trialsLog.map((trial, idx) => <tr key={idx}><td>{trial.bit_length}</td><td>{trial.candidate_type}</td><td>{ALGO_LABELS[trial.algorithm]}</td><td>{trial.trial_index}</td><td className="mono">{formatTime(trial.elapsed_ms)}</td><td>{trial.rounds_run} / {trial.rounds_requested}</td><td>{trial.verdict === 'Composite' ? 'Murakkab' : trial.verdict === 'Prime' ? 'Aniq tub' : 'Ehtimoliy tub'}</td></tr>)}</tbody>
             </table>
           </div>
         </div>

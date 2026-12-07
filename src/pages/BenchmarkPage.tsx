@@ -101,8 +101,10 @@ export function BenchmarkPage({ inheritedRounds }: BenchmarkPageProps) {
     }
   }
 
+  const staleReport = Boolean(data && (data.config.bit_sizes.join(',') !== bits.join(',') || data.config.k !== Number(roundsText) || data.config.trials !== Number(trialsText)))
+
   return (
-    <div className="workspace workspace-stack">
+    <div className="workspace workspace-stack benchmark-workspace">
       <header className="page-header">
         <span className="section-kicker">02 · Algoritmlarni taqqoslash</span>
         <h1>Algoritmlar samaradorligi laboratoriyasi</h1>
@@ -116,7 +118,7 @@ export function BenchmarkPage({ inheritedRounds }: BenchmarkPageProps) {
         <span>01 · Eksperimentni sozlash va bajarish</span>
       </div>
 
-      <section className="surface-panel" aria-label="Samaradorlik sinovi parametrlari">
+      <section className="surface-panel benchmark-console" aria-label="Samaradorlik sinovi parametrlari">
         <div className="panel-header">
           <div>
             <h2>Eksperiment parametrlari</h2>
@@ -141,6 +143,7 @@ export function BenchmarkPage({ inheritedRounds }: BenchmarkPageProps) {
                   <input
                     type="checkbox"
                     checked={bits.includes(bit)}
+                    disabled={loading || (!bits.includes(bit) && bits.length >= 3)}
                     onChange={() => toggleBit(bit)}
                   />
                   <span className="mono">{bit} bit</span>
@@ -156,6 +159,7 @@ export function BenchmarkPage({ inheritedRounds }: BenchmarkPageProps) {
               inputMode="numeric"
               className="number-small-input mono"
               value={roundsText}
+              disabled={loading}
               onChange={event => setRoundsText(event.target.value)}
             />
           </label>
@@ -167,6 +171,7 @@ export function BenchmarkPage({ inheritedRounds }: BenchmarkPageProps) {
               inputMode="numeric"
               className="number-small-input mono"
               value={trialsText}
+              disabled={loading}
               onChange={event => setTrialsText(event.target.value)}
             />
           </label>
@@ -182,6 +187,7 @@ export function BenchmarkPage({ inheritedRounds }: BenchmarkPageProps) {
           </button>
         </div>
 
+        <div className="benchmark-config-readout"><span>{bits.length} / 3 bit guruhi</span><span>2 algoritm</span><span>2 nomzod turi</span></div>
         <p className="chart-caption">
           Generatsiya va dastlabki qizdirish vaqti o‘lchovdan chiqarib tashlanadi. Katta tub
           nomzodlar ehtimoliy Miller–Rabin sinovi bilan yaratiladi (deterministik sertifikat emas).
@@ -230,6 +236,7 @@ export function BenchmarkPage({ inheritedRounds }: BenchmarkPageProps) {
             <span>02 · Taqqoslash, talqin va eksport</span>
           </div>
 
+          {staleReport && <InlineNotice variant="warning" message="Parametrlar o‘zgardi. Quyidagi hisobot oldingi tajribaga tegishli." />}
           <BenchmarkChart
             rows={data.rows}
             candidateType={candidateType}

@@ -5,6 +5,7 @@ import {
   Line,
   LineChart,
   ReferenceLine,
+  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -48,7 +49,7 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
     const keys = Array.from(new Set([...BASE_MILESTONES, theoreticalK])).sort((a, b) => a - b)
     return keys.map(k => ({
       k,
-      mrExact: `≤ 4⁻${k}`,
+      mrExact: `≤ 4^(${ -k })`,
       mrApprox: formatTheoreticalBound(4, k),
       isSelected: k === theoreticalK,
     }))
@@ -57,7 +58,7 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
   const mrBoundText = useMemo(() => formatTheoreticalBound(4, theoreticalK), [theoreticalK])
 
   return (
-    <section className="surface-panel" aria-label="Nazariy xatolik chegaralari tadqiqotchisi">
+    <section className="surface-panel probability-studio" aria-label="Nazariy xatolik chegaralari tadqiqotchisi">
       <div className="panel-header">
         <div>
           <h2>Nazariy xatolik chegaralari</h2>
@@ -71,6 +72,7 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
           <button
             type="button"
             className={viewMode === 'chart' ? 'active' : ''}
+            aria-pressed={viewMode === 'chart'}
             onClick={() => setViewMode('chart')}
           >
             Grafik ko‘rinishi
@@ -78,6 +80,7 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
           <button
             type="button"
             className={viewMode === 'table' ? 'active' : ''}
+            aria-pressed={viewMode === 'table'}
             onClick={() => setViewMode('table')}
           >
             Jadval ko‘rinishi
@@ -117,14 +120,20 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
             </div>
           </div>
 
+          <div className="probability-milestones" role="group" aria-label="Nazariy raund namunalari">
+            {[1, 10, 20, 32, 64].map(k => <button type="button" key={k} className="preset-chip-btn" aria-pressed={k === theoreticalK} onClick={() => setTheoreticalK(k)}>{k}</button>)}
+          </div>
           {viewMode === 'chart' ? (
             <>
-              <div style={{ width: '100%', height: 290 }}>
-                <ResponsiveContainer width="100%" height={290}>
-                  <LineChart data={curveData} margin={{ top: 12, right: 16, bottom: 12, left: 0 }}>
+              <div className="scientific-chart probability-chart" role="img" aria-label={`Miller–Rabin nazariy yuqori chegarasi, ${theoreticalK} raundda ${mrBoundText}. Aniq qiymatlar jadval ko‘rinishida mavjud.`}>
+                <ResponsiveContainer width="100%" height={280}>
+                  <LineChart data={curveData} margin={{ top: 18, right: 12, bottom: 18, left: 0 }}>
                     <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" />
                     <XAxis
                       dataKey="k"
+                      type="number"
+                      domain={[1, 64]}
+                      ticks={[1, 16, 32, 48, 64]}
                       stroke="var(--text-secondary)"
                       tickLine={false}
                       tick={{ fontSize: 12 }}
@@ -137,17 +146,13 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
                       }}
                     />
                     <YAxis
+                      domain={[0, 40]}
+                      ticks={[0, 10, 20, 30, 40]}
+                      width={48}
                       stroke="var(--text-secondary)"
                       tickLine={false}
                       tick={{ fontSize: 12 }}
                       tickFormatter={val => (val === 0 ? '10⁰' : `10⁻${Math.round(val)}`)}
-                      label={{
-                        value: 'Logarifmik chegara',
-                        angle: -90,
-                        position: 'insideLeft',
-                        fill: 'var(--text-secondary)',
-                        fontSize: 12,
-                      }}
                     />
                     <Tooltip
                       labelFormatter={label => `k = ${label} raund`}
@@ -165,15 +170,16 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
                     <Legend wrapperStyle={{ paddingTop: 12 }} />
                     <ReferenceLine
                       x={theoreticalK}
-                      stroke="#E4BB73"
+                      stroke="var(--status-probable)"
                       strokeDasharray="4 4"
                       label={{
                         value: `k=${theoreticalK}`,
                         position: 'top',
-                        fill: '#E4BB73',
+                        fill: 'var(--status-probable)',
                         fontSize: 11.5,
                       }}
                     />
+                    <ReferenceDot x={theoreticalK} y={theoreticalK * LOG10_4} r={5} fill="var(--accent-primary)" stroke="var(--bg-surface)" strokeWidth={2} />
                     <Line
                       type="linear"
                       dataKey="mrNegLog10"
@@ -181,6 +187,7 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
                       stroke={ALGO_HEX_COLORS['Miller-Rabin']}
                       strokeWidth={2.25}
                       dot={false}
+                      isAnimationActive={false}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -191,7 +198,7 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
               </p>
             </>
           ) : (
-            <div className="table-scroll" style={{ marginTop: 8 }}>
+            <div className="table-scroll probability-table" style={{ marginTop: 8 }} tabIndex={0} role="region" aria-label="Nazariy qiymatlar">
               <table className="data-table" aria-label="Nazariy xatolik chegaralari jadvali">
                 <thead>
                   <tr>
@@ -230,16 +237,14 @@ export function ProbabilityExplorer({ initialK = 20 }: ProbabilityExplorerProps)
           <div className="bound-row">
             <div className="bound-row-head">
               <span style={{ color: ALGO_HEX_COLORS['Miller-Rabin'] }}>Miller–Rabin</span>
-              <span className="bound-value">≤ 4⁻{theoreticalK}</span>
+              <span className="bound-value">k = {theoreticalK}</span>
             </div>
-            <MathFormula
-              value={`\\le 4^{-${theoreticalK}} \\approx ${mrBoundText.replace('×', '\\times')}`}
-              displayMode={false}
-              className="math-inline"
-            />
+            <div className="probability-readout" aria-live="polite">
+              <MathFormula value={`\\le 4^{-${theoreticalK}}`} displayMode={false}/>
+              <strong className="mono" data-testid="probability-bound">{mrBoundText}</strong>
+            </div>
             <p className="bound-note">
-              Har bir mustaqil raundda murakkab son uchun noto‘g‘ri musbat ehtimol kamida 4 barobar
-              kamayadi.
+              Mustaqil, bir tekis tanlangan asoslar uchun har bir qo‘shimcha raund nazariy yuqori chegarani 4 marta kichraytiradi.
             </p>
           </div>
 

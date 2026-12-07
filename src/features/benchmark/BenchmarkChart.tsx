@@ -49,7 +49,7 @@ export function BenchmarkChart({
       entry[`${row.Algorithm}_std`] = row.Std_Dev_ms
       grouped.set(row.Bit_Length, entry)
     }
-    return Array.from(grouped.values())
+    return Array.from(grouped.entries()).sort(([a], [b]) => a - b).map(([, value]) => value)
   }, [rows, candidateType])
 
   const series = ALGOS.map(name =>
@@ -60,6 +60,7 @@ export function BenchmarkChart({
         name={ALGO_LABELS[name]}
         fill={ALGO_HEX_COLORS[name]}
         maxBarSize={36}
+        isAnimationActive={false}
         radius={[5, 5, 0, 0]}
       />
     ) : (
@@ -71,6 +72,7 @@ export function BenchmarkChart({
         stroke={ALGO_HEX_COLORS[name]}
         strokeWidth={2.5}
         dot={{ r: 4 }}
+        isAnimationActive={false}
       />
     ),
   )
@@ -84,6 +86,8 @@ export function BenchmarkChart({
         tickLine={false}
         tick={{ fontSize: 12 }}
         unit=" ms"
+        width={72}
+        domain={[0, 'auto']}
       />
       <Tooltip
         formatter={(value, name, props) => {
@@ -110,7 +114,7 @@ export function BenchmarkChart({
   )
 
   return (
-    <section className="surface-panel pg-enter" aria-label="Median bajarilish vaqti diagrammasi">
+    <section className="surface-panel pg-enter benchmark-visualization" aria-label="Median bajarilish vaqti diagrammasi">
       <div className="toolbar-row">
         <div>
           <h2 style={{ margin: 0, fontSize: 18 }}>Median bajarilish vaqti</h2>
@@ -123,6 +127,7 @@ export function BenchmarkChart({
           <button
             type="button"
             className={chartStyle === 'bar' ? 'active' : ''}
+            aria-pressed={chartStyle === 'bar'}
             onClick={() => onChangeChartStyle('bar')}
           >
             Ustunli grafik
@@ -130,6 +135,7 @@ export function BenchmarkChart({
           <button
             type="button"
             className={chartStyle === 'line' ? 'active' : ''}
+            aria-pressed={chartStyle === 'line'}
             onClick={() => onChangeChartStyle('line')}
           >
             Diskret chiziq
@@ -142,6 +148,7 @@ export function BenchmarkChart({
           <button
             type="button"
             className={candidateType === 'Tub nomzod' ? 'active' : ''}
+            aria-pressed={candidateType === 'Tub nomzod'}
             onClick={() => onChangeCandidateType('Tub nomzod')}
           >
             Ehtimoliy tub nomzod
@@ -149,6 +156,7 @@ export function BenchmarkChart({
           <button
             type="button"
             className={candidateType !== 'Tub nomzod' ? 'active' : ''}
+            aria-pressed={candidateType !== 'Tub nomzod'}
             onClick={() => onChangeCandidateType('Murakkab (semiprime)')}
           >
             Murakkab yarimtub (p × q)
@@ -156,7 +164,7 @@ export function BenchmarkChart({
         </div>
       </div>
 
-      <div style={{ width: '100%', height: 340 }}>
+      <div className="scientific-chart benchmark-chart" role="img" aria-label={`Median vaqt, ${candidateType}. Batafsil raqamlar quyidagi jadvalda.`}>
         <ResponsiveContainer width="100%" height={340}>
           {chartStyle === 'bar' ? (
             <BarChart data={chartData} margin={{ top: 16, right: 16, bottom: 8, left: 0 }}>
@@ -170,6 +178,11 @@ export function BenchmarkChart({
         </ResponsiveContainer>
       </div>
 
+      <div className="benchmark-quick-read" aria-label="Median qiymatlar">
+        {rows.filter(row => row.Candidate_Type === candidateType).map(row => (
+          <div key={row.Bit_Length + row.Algorithm}><span>{row.Bit_Length} bit · {ALGO_LABELS[row.Algorithm]}</span><strong className="mono">{formatTime(row.Median_Time_ms)}</strong></div>
+        ))}
+      </div>
       <p className="chart-caption">
         Chiziqli rejimda oraliq bit uzunliklari interpolyatsiya qilinmaydi; faqat sinovdan o‘tgan
         nuqtalar bog‘lanadi. Min/Max va standart og‘ish (σ) ko‘rsatkichda va jadvalda keltirilgan.

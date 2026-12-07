@@ -86,7 +86,16 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  await page.screenshot({path:'evidence/'+width+'-algorithms.png',fullPage:true,animations:'disabled'});
  await page.getByRole('tab',{name:'Nazariy ehtimollik'}).click();
  await page.getByText('Nazariy xatolik chegaralari',{exact:true}).waitFor();
- await page.screenshot({path:'evidence/'+width+'-probability.png',fullPage:true,animations:'disabled'});
+ const probability=page.locator('.probability-studio');
+ const pSlider=probability.locator('#theoretical-k-slider');
+ await pSlider.focus();await pSlider.press('Home');assert.equal(await probability.getByTestId('probability-bound').innerText(),'0.25');
+ await pSlider.press('End');assert.equal(await probability.getByTestId('probability-bound').innerText(),'2.94 × 10^(-39)');
+ await probability.getByRole('button',{name:'Jadval ko‘rinishi'}).click();assert.ok(await probability.getByRole('table').isVisible());
+ await probability.getByRole('button',{name:'20',exact:true}).click();assert.equal(await pSlider.inputValue(),'20');
+ await probability.getByRole('button',{name:'Grafik ko‘rinishi'}).click();
+ const probabilityScan=await page.evaluate(async()=>{const r=await window.axe.run('.probability-studio',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
+ await fs.writeFile('evidence/'+width+'-probability-axe.json',JSON.stringify(probabilityScan,null,2));assert.deepEqual(probabilityScan,[],JSON.stringify(probabilityScan));
+ await probability.screenshot({path:'evidence/'+width+'-probability.png',animations:'disabled'});
  for(const [n,label,kind] of [['17','Aniq tub son','verified_prime'],['170141183460469231731687303715884105727','Ehtimoliy tub son','probably_prime']]){
  await input.fill(n);await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click();
  await page.locator('.verdict-banner.'+kind).getByRole('heading',{name:label,exact:true}).waitFor();
@@ -96,6 +105,29 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  }
  await input.fill('91');assert.ok(await page.getByText('Kiritish maydonidagi qiymatlar o‘zgartirildi',{exact:false}).first().isVisible());
  assert.equal(await page.locator('.verdict-number').getAttribute('title'),'170141183460469231731687303715884105727');
+ const benchmarkNav=width<=820?page.getByRole('navigation',{name:'Mobil ishchi bo‘limlar'}).getByRole('button',{name:'Taqqoslash'}):page.locator('.sidebar .nav-item').filter({hasText:/taqqoslash/i});
+ await benchmarkNav.click();await page.getByRole('heading',{name:'Algoritmlar samaradorligi laboratoriyasi'}).waitFor();
+ const consolePanel=page.locator('.benchmark-console');
+ for(const bit of [128,256]) await consolePanel.getByRole('checkbox',{name:bit+' bit'}).uncheck();
+ await consolePanel.getByRole('textbox',{name:'Raundlar (5–64)'}).fill('5');
+ await consolePanel.getByRole('textbox',{name:'Takrorlash (3–12)'}).fill('3');
+ await consolePanel.getByRole('button',{name:'Tezlikni tekshirish'}).click();
+ const bench=page.locator('.benchmark-visualization');await bench.waitFor({timeout:60000});
+ assert.equal(await bench.locator('.benchmark-quick-read > div').count(),2);
+ await bench.getByRole('button',{name:'Diskret chiziq'}).click();
+ await bench.getByRole('button',{name:'Murakkab yarimtub (p × q)'}).click();
+ assert.equal(await bench.locator('.benchmark-quick-read > div').count(),2);
+ const stats=page.locator('.benchmark-statistics');await stats.locator('details summary').click();
+ assert.equal(await stats.locator('.raw-trials tbody tr').count(),12);
+ const [download]=await Promise.all([page.waitForEvent('download'),stats.getByRole('button',{name:'Ilmiy hisobot JSON'}).click()]);
+ const payload=JSON.parse(await fs.readFile(await download.path(),'utf8'));
+ assert.equal(payload.rows.length,4);assert.equal(payload.trials_log.length,12);assert.deepEqual(payload.config.bit_sizes,[64]);
+ await consolePanel.getByRole('textbox',{name:'Raundlar (5–64)'}).fill('6');
+ assert.ok(await page.getByText('Parametrlar o‘zgardi. Quyidagi hisobot oldingi tajribaga tegishli.',{exact:true}).isVisible());
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+ const benchmarkScan=await page.evaluate(async()=>{const r=await window.axe.run({include:[['.benchmark-console'],['.benchmark-visualization'],['.benchmark-statistics']]},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
+ await fs.writeFile('evidence/'+width+'-benchmark-axe.json',JSON.stringify(benchmarkScan,null,2));assert.deepEqual(benchmarkScan,[],JSON.stringify(benchmarkScan));
+ await page.screenshot({path:'evidence/'+width+'-benchmark.png',fullPage:true,animations:'disabled'});
  assert.deepEqual(errors,[]);
  records.push({width,layout,axe:scan.map(v=>({id:v.id,count:v.nodes.length}))});
  console.log('PASS',JSON.stringify(records.at(-1)));

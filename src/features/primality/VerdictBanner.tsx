@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { CheckResponse } from '../../domain/contracts'
-import { smallNumber, verdictTitle } from '../../domain/mathFormat'
+import { ALGO_LABELS, smallNumber, verdictTitle } from '../../domain/mathFormat'
 
 interface VerdictBannerProps {
   result: CheckResponse
@@ -54,6 +54,15 @@ export function VerdictBanner({
       : result.verdict === 'composite'
         ? 'Deterministik bo‘luvchi yoki murakkablik guvohi topildi'
         : 'Ehtimoliy xulosa (barcha raundlar o‘tdi, qat’iy isbot emas)'
+
+  const factor = result.algorithms.find(item => item.prefilter_factor)?.prefilter_factor
+  const witnessAlgorithm = result.algorithms.find(item => item.logs.some(log => !log.passed))
+  const witness = witnessAlgorithm?.logs.find(log => !log.passed)
+  const evidence = factor
+    ? { label: 'Aniqlangan bo‘luvchi', value: factor }
+    : witness && witnessAlgorithm
+      ? { label: `Murakkablik guvohi · ${ALGO_LABELS[witnessAlgorithm.algorithm]}`, value: witness.witness_a }
+      : null
 
   async function copyCandidate() {
     setActionError('')
@@ -129,26 +138,17 @@ export function VerdictBanner({
         </div>
       </div>
 
-      <div className="verdict-meta-row tabular">
-        <span>
-          Tekshirilgan son:{' '}
-          <span className="verdict-candidate-value" title={result.n}>
-            {smallNumber(result.n, 22)}
-          </span>
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          Bit uzunligi: <strong>{result.bit_length} bit</strong>
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          Raqamlar: <strong>{result.digit_length}</strong>
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          So‘ralgan raundlar: <strong>k = {result.k}</strong>
-        </span>
+      <div className="verdict-readout">
+        <span className="verdict-readout-label">Tekshirilgan son · n</span>
+        <div className="verdict-number" title={result.n}>{smallNumber(result.n, 22)}</div>
+        {result.n.length > 48 && <details className="verdict-full-number"><summary>To‘liq sonni ko‘rish</summary><code>{result.n}</code></details>}
       </div>
+      <dl className="verdict-metrics tabular">
+        <div><dt>Bit uzunligi</dt><dd>{result.bit_length}<small> bit</small></dd></div>
+        <div><dt>Raqamlar</dt><dd>{result.digit_length}</dd></div>
+        <div><dt>So‘ralgan raundlar</dt><dd>{result.k}</dd></div>
+      </dl>
+      {evidence && <div className="verdict-proof"><span>{evidence.label}</span><code title={evidence.value}>{smallNumber(evidence.value, 20)}</code></div>}
 
       <div className="verdict-next-paths">
         <button type="button" className="text-link-btn" onClick={onNewCheck}>

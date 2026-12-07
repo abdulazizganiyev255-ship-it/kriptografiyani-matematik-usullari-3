@@ -1,0 +1,3 @@
+# G03 — Evidence-first verdict and algorithm cards
+
+Baseline: bf77398 (G02). Reference: supplied HTML verdict cards, paper surfaces and semantic status. Keep existing API, algorithms and export. Decision: replace duplicated desktop table/mobile cards with one responsive card layout so both mobile and desktop expose formulas and expandable evidence. Preserve exact result, factor vs witness distinction, requested and executed rounds, measured time and error bounds. No false precision or confidence claim. Verify three verdict states, large integer fidelity, stale state, actual factor 3 for 561, disclosure on all five viewports, scoped axe for result/card, prior G02 checks, type/build. No new dependencies. No production promotion.

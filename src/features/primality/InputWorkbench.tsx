@@ -70,10 +70,11 @@ export function InputWorkbench({
   }
 
   return (
-    <section className="surface-panel" aria-label="Sonni kiritish maydoni">
+    <section className="surface-panel workbench-console" aria-label="Sonni kiritish maydoni">
+      <div className="workbench-heading"><h2>Tekshiruv konsoli</h2><span className="mono">FERMA / MILLER–RABIN</span></div>
       <form onSubmit={onSubmit}>
         <div className="workbench-grid">
-          <div>
+          <div className="workbench-number">
             <div className="field-label">
               <label htmlFor="candidate-input">Tekshiriladigan natural son (n)</label>
               <div className="input-actions-inline">
@@ -149,7 +150,7 @@ export function InputWorkbench({
             )}
           </div>
 
-          <div>
+          <div className="workbench-rounds">
             <div className="field-label">
               <label htmlFor="rounds-input">Raundlar soni (k)</label>
             </div>
@@ -178,16 +179,16 @@ export function InputWorkbench({
               </button>
             </div>
             <input className="rounds-slider" type="range" min={MIN_ROUNDS} max={MAX_ROUNDS} value={safeStepperValue} onChange={event => onChangeRoundsText(event.target.value)} aria-label="Raundlar soni slayderi" />
+            <div className="rounds-scale" aria-hidden="true"><span>1</span><span>64</span></div>
             <div className="round-helper-note">
               Tavsiya: 20 raund (1–64). Har raundda yangi asos tanlanadi.
             </div>
-          </div>
-
           <div className="workbench-submit-wrap">
             <button type="submit" className="btn-primary" disabled={busy}>
               <Play size={16} aria-hidden="true" />
               {busy ? 'Hisoblanmoqda…' : 'Sonni tekshirish'}
             </button>
+          </div>
           </div>
         </div>
 
@@ -198,6 +199,7 @@ export function InputWorkbench({
               key={preset.value}
               type="button"
               className="preset-chip-btn"
+              aria-pressed={metrics.normalized === preset.value}
               onClick={() => onSelectPreset(preset.value)}
             >
               <span>{preset.label}:</span>

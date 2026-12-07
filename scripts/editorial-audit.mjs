@@ -8,7 +8,7 @@ await fs.mkdir('evidence',{recursive:true});
 const browser=await chromium.launch();
 const records=[];
 try {
-for(const [width,height] of [[390,844],[1440,960]]){
+for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960]]){
  const page=await browser.newPage({viewport:{width,height}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base,{waitUntil:'networkidle'});
@@ -23,6 +23,14 @@ for(const [width,height] of [[390,844],[1440,960]]){
  await fs.writeFile('evidence/'+width+'-axe.json',JSON.stringify(scan,null,2));
  assert.deepEqual(scan,[],JSON.stringify(scan));
  const input=page.getByLabel('Tekshiriladigan natural son (n)');
+ const rounds=page.getByRole('textbox',{name:'Raundlar soni',exact:true});
+ const slider=page.getByRole('slider',{name:'Raundlar soni slayderi'});
+ await slider.focus();await slider.press('Home');assert.equal(await rounds.inputValue(),'1');
+ await slider.press('End');assert.equal(await rounds.inputValue(),'64');
+ await rounds.fill('20');assert.equal(await slider.inputValue(),'20');
+ await page.getByRole('button',{name:/Karmaykl soni:.*561/}).click();assert.equal(await input.inputValue(),'561');
+ assert.equal(await page.getByRole('button',{name:/Karmaykl soni:.*561/}).getAttribute('aria-pressed'),'true');
+ assert.equal(await page.getByText('Aniq murakkab son',{exact:true}).count(),0);
  await input.fill('561');
  await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click();
  await page.getByText('Aniq murakkab son',{exact:true}).first().waitFor();

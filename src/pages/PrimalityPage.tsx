@@ -106,10 +106,6 @@ export function PrimalityPage({
         </p>
       </header>
 
-      <div className="layer-divider" aria-hidden="true">
-        <span>01 · Sonni tekshirish</span>
-      </div>
-
       <InputWorkbench
         value={candidate}
         roundsText={roundsText}

@@ -1,7 +1,7 @@
 name: Editorial frontend verification
 on:
   push:
-    branches: ['design/editorial-html']
+    branches: ['design/editorial-html', 'design/g01-foundation-console']
 permissions:
   contents: read
 jobs:

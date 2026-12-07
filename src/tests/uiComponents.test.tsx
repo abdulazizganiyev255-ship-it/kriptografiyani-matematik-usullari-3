@@ -23,13 +23,13 @@ describe('UI state contracts, accessibility, and V3.3 features', () => {
   it('exposes explicit aria-expanded and aria-controls on mobile TopBar toggle and inert behavior wiring on Sidebar', () => {
     const ref = createRef<HTMLButtonElement>()
     const topbarClosed = renderToStaticMarkup(
-      <TopBar page="check" mobileOpen={false} menuButtonRef={ref} onOpenMobile={vi.fn()} />,
+      <TopBar page="check" health="online" onSelectPage={vi.fn()} mobileOpen={false} menuButtonRef={ref} onOpenMobile={vi.fn()} />,
     )
     expect(topbarClosed).toContain('aria-expanded="false"')
     expect(topbarClosed).toContain('aria-controls="primary-navigation-drawer"')
 
     const topbarOpen = renderToStaticMarkup(
-      <TopBar page="check" mobileOpen={true} menuButtonRef={ref} onOpenMobile={vi.fn()} />,
+      <TopBar page="check" health="online" onSelectPage={vi.fn()} mobileOpen={true} menuButtonRef={ref} onOpenMobile={vi.fn()} />,
     )
     expect(topbarOpen).toContain('aria-expanded="true"')
 

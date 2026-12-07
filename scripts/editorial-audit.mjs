@@ -54,7 +54,7 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  assert.ok(await page.getByText('Miller–Rabin',{exact:true}).count()>0);
  const cards=page.locator('.algorithm-result-card');
  assert.equal(await cards.count(),2);
- for(const card of await cards.all()){const toggle=card.getByRole('button',{name:'Matematik dalillarni ko‘rish'});await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.ok(await card.locator('.algorithm-evidence').isVisible());}
+ for(const card of await cards.all()){const toggle=card.locator('.algorithm-evidence-toggle');await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.ok(await card.locator('.algorithm-evidence').isVisible());}
  assert.ok(await page.getByText('Bo‘luvchi: 3',{exact:true}).first().isVisible());
  const scopedScan=await page.evaluate(async()=>{const r=await window.axe.run({include:[['.verdict-banner'],['.algorithm-comparison']]},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
  await fs.writeFile('evidence/'+width+'-result-axe.json',JSON.stringify(scopedScan,null,2));

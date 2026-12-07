@@ -1,0 +1,46 @@
+name: Cross-browser release acceptance
+on:
+  push:
+    branches: ['audit/g08-cross-browser']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BROWSER_ENGINE: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Install browser tools
+        run: |
+          mkdir -p /tmp/cross-browser
+          cp scripts/cross-browser-audit.mjs scripts/cross-browser-release.mjs /tmp/cross-browser/
+          cd /tmp/cross-browser
+          npm install --no-save playwright@1.51.1 axe-core@4.10.3
+          npx playwright install --with-deps "$BROWSER_ENGINE"
+      - name: Verify production build
+        run: |
+          npm run start > /tmp/cross-browser-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 1; done
+          cd /tmp/cross-browser
+          node cross-browser-audit.mjs
+          node cross-browser-release.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-browser-${{ matrix.browser }}
+          path: /tmp/cross-browser/evidence

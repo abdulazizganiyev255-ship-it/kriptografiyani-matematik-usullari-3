@@ -1,0 +1,3 @@
+# G08 — Cross-browser release gate
+
+Baseline 2a01a810c5a04bf7ca4fb69138fa32d6c8c7d2fd, successful G07.5 CI 47805283136. No product-source change. Exercise existing full browser flow at 390 and 1440 px on Chromium, Firefox and WebKit; preserve 360/390/1440 long-number tests and 700px threshold, exact evidence/export, API and compression checks. Independent matrix jobs retain evidence on failure. Browser engines are Linux headless automation, not real devices or Safari certification. Manual assistive technology, independent visual review, and explicit production approval remain open. Do not change main.

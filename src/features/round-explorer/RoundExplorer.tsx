@@ -159,6 +159,11 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
     const activeBtn = stepBtnRefs.current[safeStepIdx]
     if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
       const list = activeBtn.closest('.trace-step-list')
+      if (list && list.scrollWidth > list.clientWidth) {
+        const delta = activeBtn.getBoundingClientRect().left - list.getBoundingClientRect().left
+        if (delta < 0) list.scrollLeft += delta
+        else if (delta + activeBtn.offsetWidth > list.clientWidth) list.scrollLeft += delta + activeBtn.offsetWidth - list.clientWidth
+      }
       if (list && list.scrollHeight > list.clientHeight) {
         const delta = activeBtn.getBoundingClientRect().top - list.getBoundingClientRect().top
         if (delta < 0) list.scrollTop += delta

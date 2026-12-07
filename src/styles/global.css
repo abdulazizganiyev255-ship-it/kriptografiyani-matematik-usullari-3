@@ -2409,3 +2409,5 @@ body { background-color: var(--bg-canvas); background-image: radial-gradient(ell
  .math-studio .trace-nav-row { flex-wrap:wrap; }
 }
 @media(prefers-reduced-motion:reduce) { .math-studio .story-stage-enter { animation:none!important; } .math-studio .progress-fill,.math-studio .residue-node { transition:none; } }
+
+.algorithm-metrics dd.algorithm-round-detail { margin:0; font-weight:400; font-size:12px; }

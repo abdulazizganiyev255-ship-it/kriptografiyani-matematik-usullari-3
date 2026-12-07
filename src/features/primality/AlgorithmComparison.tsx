@@ -35,8 +35,9 @@ export function AlgorithmComparison({ results }: AlgorithmComparisonProps) {
               <div className="algorithm-formula-stage"><MathFormula value={ALGO_FORMULAS[item.algorithm]} displayMode={false}/></div>
               <dl className="algorithm-metrics">
                 <div><dt>Bajarilgan raundlar</dt><dd className="mono tabular">{item.rounds_run} <small>/ {item.rounds_requested}</small></dd>
+                  <dd className="algorithm-round-detail">
                   <div className="algorithm-round-track" aria-hidden="true"><span style={{width: `${completion}%`, background: ALGO_HEX_COLORS[item.algorithm]}}/></div>
-                  <span className="algorithm-metric-note">{item.pre_filtered ? 'Dastlabki aniq tekshiruv' : earlyStopped ? 'Muddatidan oldin yakunlandi' : 'Amaliy sinov'}</span>
+                  <span className="algorithm-metric-note">{item.pre_filtered ? 'Dastlabki aniq tekshiruv' : earlyStopped ? 'Muddatidan oldin yakunlandi' : 'Amaliy sinov'}</span></dd>
                 </div>
                 <div><dt>O‘lchangan vaqt</dt><dd className="mono tabular">{formatTime(item.elapsed_ms)}</dd></div>
                 <div><dt>Nazariy xatolik chegarasi</dt><dd>{!item.pre_filtered && !item.is_prime ? 'Murakkablik aniqlandi' : formatErrorBoundDisplay(item.algorithm, item.pre_filtered, item.error_bound)}</dd></div>

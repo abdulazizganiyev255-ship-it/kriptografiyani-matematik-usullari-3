@@ -1,7 +1,7 @@
 name: Cross-browser release acceptance
 on:
   push:
-    branches: ['audit/g08-cross-browser']
+    branches: ['audit/g08-cross-browser', 'audit/g10-final-frontend']
   workflow_dispatch:
 permissions:
   contents: read

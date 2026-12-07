@@ -1,7 +1,7 @@
 name: Extended accessibility acceptance
 on:
   push:
-    branches: ['audit/g09-accessibility']
+    branches: ['audit/g09-accessibility', 'audit/g10-final-frontend']
   workflow_dispatch:
 permissions:
   contents: read

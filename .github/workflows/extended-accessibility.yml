@@ -1,0 +1,39 @@
+name: Extended accessibility acceptance
+on:
+  push:
+    branches: ['audit/g09-accessibility']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Browser setup
+        run: |
+          mkdir -p /tmp/g09
+          cp scripts/extended-accessibility-audit.mjs /tmp/g09/
+          cd /tmp/g09
+          npm install --no-save playwright@1.51.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium
+      - name: Extended acceptance
+        run: |
+          npm run start > /tmp/g09-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 1; done
+          cd /tmp/g09
+          node extended-accessibility-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g09-accessibility-evidence
+          path: /tmp/g09/evidence

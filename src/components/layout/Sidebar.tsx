@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
-import { BarChart3, RefreshCw, Search, ShieldCheck, Wifi, WifiOff, X } from 'lucide-react'
+import { BarChart3, RefreshCw, Search, Wifi, WifiOff, X } from 'lucide-react'
 import type { PresetCandidate } from '../../domain/contracts'
 
 export type AppPage = 'check' | 'compare'
@@ -120,7 +120,7 @@ export function Sidebar({
       >
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">
-            <ShieldCheck size={22} />
+            ℙ
           </span>
           <div className="brand-text">
             <strong>

@@ -100,16 +100,10 @@ export function PrimalityPage({
     <div className="workspace workspace-stack">
       <header className="page-header">
         <span className="section-kicker">01 · Sonni tublikka tekshirish</span>
-        <h1>Ehtimoliy tublik laboratoriyasi</h1>
+        <h1>Ehtimoliy tublik <em>laboratoriyasi</em></h1>
         <p>
-          Ferma va Miller–Rabin algoritmlari yordamida natural sonning tubligini
-          tekshiring, haqiqiy raund qadamlarini ko‘ring va nazariy xatolik chegaralarini tahlil
-          qiling.
+          Ferma va Miller–Rabin yordamida sonni tekshiring va matematik dalillarni o‘rganing.
         </p>
-        <div className="proof-methods" aria-label="Tublik mezonlari">
-          <div className="proof-method"><strong>01 / Ferma</strong><code>aⁿ⁻¹ ≡ 1 (mod n)</code><small>Murakkablik guvohini izlash</small></div>
-          <div className="proof-method"><strong>02 / Miller–Rabin</strong><code>n − 1 = 2ˢ · d</code><small>Kuchli tublik sinovi va kvadratlash zanjiri</small></div>
-        </div>
       </header>
 
       <div className="layer-divider" aria-hidden="true">

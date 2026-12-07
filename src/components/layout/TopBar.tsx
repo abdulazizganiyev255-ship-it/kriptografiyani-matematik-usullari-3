@@ -32,7 +32,7 @@ export function TopBar({ page, mobileOpen, menuButtonRef, onOpenMobile }: TopBar
           </strong>
         </div>
       </div>
-      <div className="topbar-meta">Proof Lab / 03 · Matematik dalillar</div>
+      <div className="topbar-meta">Kriptografik tublik laboratoriyasi</div>
     </header>
   )
 }

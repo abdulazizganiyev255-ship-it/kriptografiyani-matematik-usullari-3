@@ -506,7 +506,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
           )}
 
           <div className="trace-stage">
-            <div className="trace-step-list" role="list" aria-label="Hisoblash qadamlari">
+            <div className="trace-step-list" role="group" aria-label="Hisoblash qadamlari">
               {steps.map((item, index) => (
                 <button
                   key={`${index}-${item.title}`}

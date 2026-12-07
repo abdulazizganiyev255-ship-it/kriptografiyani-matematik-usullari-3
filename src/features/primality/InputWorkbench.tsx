@@ -177,6 +177,7 @@ export function InputWorkbench({
                 <ChevronRight size={17} aria-hidden="true" />
               </button>
             </div>
+            <input className="rounds-slider" type="range" min={MIN_ROUNDS} max={MAX_ROUNDS} value={safeStepperValue} onChange={event => onChangeRoundsText(event.target.value)} aria-label="Raundlar soni slayderi" />
             <div className="round-helper-note">
               Tavsiya: 20 raund (1–64). Har raundda yangi asos tanlanadi.
             </div>

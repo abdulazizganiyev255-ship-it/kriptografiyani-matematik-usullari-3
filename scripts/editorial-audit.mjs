@@ -15,6 +15,7 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  await page.locator('h1').waitFor();
  await page.evaluate(()=>document.fonts.ready);
  await page.screenshot({path:'evidence/'+width+'-initial.png',fullPage:true,animations:'disabled'});
+ await page.screenshot({path:'evidence/'+width+'-viewport.png',animations:'disabled'});
  const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,action:document.querySelector('.workbench-submit-wrap button').getBoundingClientRect().bottom,background:getComputedStyle(document.body).backgroundColor}));
  assert.equal(layout.scroll,width);
  assert.ok(layout.action<=height,JSON.stringify(layout));
@@ -26,11 +27,23 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  const rounds=page.getByRole('textbox',{name:'Raundlar soni',exact:true});
  const slider=page.getByRole('slider',{name:'Raundlar soni slayderi'});
  await slider.focus();await slider.press('Home');assert.equal(await rounds.inputValue(),'1');
+ assert.ok(await page.getByRole('button',{name:'Raundlar sonini kamaytirish'}).isDisabled());
  await slider.press('End');assert.equal(await rounds.inputValue(),'64');
+ assert.ok(await page.getByRole('button',{name:'Raundlar sonini oshirish'}).isDisabled());
+ await page.getByRole('button',{name:'Raundlar sonini kamaytirish'}).click();assert.equal(await rounds.inputValue(),'63');
+ await page.getByRole('button',{name:'Raundlar sonini oshirish'}).click();assert.equal(await rounds.inputValue(),'64');
  await rounds.fill('20');assert.equal(await slider.inputValue(),'20');
  await page.getByRole('button',{name:/Karmaykl soni:.*561/}).click();assert.equal(await input.inputValue(),'561');
  assert.equal(await page.getByRole('button',{name:/Karmaykl soni:.*561/}).getAttribute('aria-pressed'),'true');
  assert.equal(await page.getByText('Aniq murakkab son',{exact:true}).count(),0);
+ if(width<=820){
+ const nav=page.getByRole('navigation',{name:'Mobil ishchi bo‘limlar'});
+ await nav.getByRole('button',{name:'Taqqoslash'}).click();await page.getByRole('heading',{name:'Algoritmlar samaradorligi laboratoriyasi'}).waitFor();
+ await nav.getByRole('button',{name:'Tekshirish'}).click();assert.equal(await input.inputValue(),'561');
+ await page.getByRole('button',{name:'Menyuni ochish'}).click();await page.getByRole('dialog',{name:'Yon navigatsiya'}).waitFor();
+ await page.keyboard.press('Escape');await page.getByRole('dialog',{name:'Yon navigatsiya'}).waitFor({state:'hidden'});
+ assert.equal(await page.getByRole('button',{name:'Menyuni ochish'}).evaluate(el=>el===document.activeElement),true);
+ }
  await input.fill('561');
  await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click();
  await page.getByText('Aniq murakkab son',{exact:true}).first().waitFor();

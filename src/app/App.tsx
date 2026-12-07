@@ -117,6 +117,7 @@ export default function App() {
     [abortActiveCheck],
   )
 
+  const closeMobile = useCallback(() => setMobileMenu(false), [])
   const parsedRounds = Number(roundsText)
   const safeRounds =
     Number.isInteger(parsedRounds) && parsedRounds >= MIN_ROUNDS && parsedRounds <= MAX_ROUNDS
@@ -132,12 +133,14 @@ export default function App() {
         restoreFocusRef={menuButtonRef}
         onSelectPage={handleSelectPage}
         onRetryHealth={checkHealth}
-        onCloseMobile={() => setMobileMenu(false)}
+        onCloseMobile={closeMobile}
       />
 
-      <div className="main-pane">
+      <div className="main-pane" inert={mobileMenu ? true : undefined}>
         <TopBar
           page={page}
+          health={health}
+          onSelectPage={handleSelectPage}
           mobileOpen={mobileMenu}
           menuButtonRef={menuButtonRef}
           onOpenMobile={() => setMobileMenu(true)}

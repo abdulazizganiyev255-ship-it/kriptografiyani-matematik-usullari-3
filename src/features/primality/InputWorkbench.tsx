@@ -1,5 +1,5 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, ClipboardPaste, Copy, Play, Trash2 } from 'lucide-react'
+import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { Check, Minus, Plus, ClipboardPaste, Copy, Play, Trash2 } from 'lucide-react'
 import { PRESET_CANDIDATES } from '../../components/layout/Sidebar'
 import { smallNumber } from '../../domain/mathFormat'
 import { inspectIntegerMetrics, MAX_ROUNDS, MIN_ROUNDS } from '../../domain/validation'
@@ -121,7 +121,7 @@ export function InputWorkbench({
               autoComplete="off"
               inputMode="numeric"
               aria-describedby="candidate-telemetry"
-              placeholder="Masalan: 17, 561 yoki 170141183460469231731687303715884105727"
+              placeholder="Masalan: 17 yoki 561"
             />
             <div id="candidate-telemetry" className="input-telemetry tabular">
               <span>Chegara: n ≥ 2 · 2048 raqamgacha</span>
@@ -158,9 +158,10 @@ export function InputWorkbench({
               <button
                 type="button"
                 aria-label="Raundlar sonini kamaytirish"
+                disabled={safeStepperValue <= MIN_ROUNDS}
                 onClick={() => onChangeRoundsText(String(Math.max(MIN_ROUNDS, safeStepperValue - 1)))}
               >
-                <ChevronLeft size={17} aria-hidden="true" />
+                <Minus size={18} aria-hidden="true" />
               </button>
               <input
                 id="rounds-input"
@@ -173,15 +174,16 @@ export function InputWorkbench({
               <button
                 type="button"
                 aria-label="Raundlar sonini oshirish"
+                disabled={safeStepperValue >= MAX_ROUNDS}
                 onClick={() => onChangeRoundsText(String(Math.min(MAX_ROUNDS, safeStepperValue + 1)))}
               >
-                <ChevronRight size={17} aria-hidden="true" />
+                <Plus size={18} aria-hidden="true" />
               </button>
             </div>
-            <input className="rounds-slider" type="range" min={MIN_ROUNDS} max={MAX_ROUNDS} value={safeStepperValue} onChange={event => onChangeRoundsText(event.target.value)} aria-label="Raundlar soni slayderi" />
+            <input className="rounds-slider" style={{ '--range-fill': `${(safeStepperValue - MIN_ROUNDS) / (MAX_ROUNDS - MIN_ROUNDS) * 100}%` } as CSSProperties} type="range" min={MIN_ROUNDS} max={MAX_ROUNDS} value={safeStepperValue} onChange={event => onChangeRoundsText(event.target.value)} aria-label="Raundlar soni slayderi" />
             <div className="rounds-scale" aria-hidden="true"><span>1</span><span>64</span></div>
             <div className="round-helper-note">
-              Tavsiya: 20 raund (1–64). Har raundda yangi asos tanlanadi.
+              Tavsiya: 20 raund · Har raundda yangi asos.
             </div>
           <div className="workbench-submit-wrap">
             <button type="submit" className="btn-primary" disabled={busy}>

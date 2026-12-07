@@ -48,6 +48,7 @@ export function CarmichaelSection({ rounds }: CarmichaelSectionProps) {
   async function runFixedBaseExample() {
     setFixedBusy(true)
     setFixedError('')
+    setFixedResult(null)
     try {
       const [a2Trace, a5Trace] = await Promise.all([
         api.educationalTrace('561', 'Fermat', '2'),
@@ -62,12 +63,13 @@ export function CarmichaelSection({ rounds }: CarmichaelSectionProps) {
   }
 
   return (
-    <section className="surface-panel accordion-panel" aria-label="Karmaykl sonlari o‘quv tajribasi">
+    <section className="surface-panel accordion-panel carmichael-lab" aria-label="Karmaykl sonlari o‘quv tajribasi">
       <button
         type="button"
         className="accordion-toggle"
         onClick={() => setOpen(prev => !prev)}
         aria-expanded={open}
+        aria-controls="carmichael-lab-body"
       >
         <span className="accordion-icon" aria-hidden="true">
           <FlaskConical size={20} />
@@ -81,8 +83,9 @@ export function CarmichaelSection({ rounds }: CarmichaelSectionProps) {
         <ChevronRight className={`accordion-chevron ${open ? 'open' : ''}`} size={19} aria-hidden="true" />
       </button>
 
+      {!open && <div id="carmichael-lab-body" hidden />}
       {open && (
-        <div className="accordion-body">
+        <div id="carmichael-lab-body" className="accordion-body">
           <div className="narrative-grid" aria-label="Karmaykl soni bo‘yicha qisqacha izoh">
             <div className="narrative-step">
               <strong>1. Nega 561 murakkab?</strong>
@@ -168,10 +171,10 @@ export function CarmichaelSection({ rounds }: CarmichaelSectionProps) {
 
               {data && (
                 <div>
-                  <div className="inline-notice info" style={{ marginBottom: 12 }}>
+                  <div className="inline-notice info factorization-readout" style={{ marginBottom: 12 }}>
                     <div>
                       <div className="mono" style={{ fontWeight: 600 }}>
-                        {data.n} = {data.factors.join(' × ')}
+                        {data.n} {data.factorization_complete ? '=' : '→'} {data.factor_powers.map(([p, e]) => e === 1 ? String(p) : `${p}^${e}`).join(' × ')}
                       </div>
                       <div style={{ fontSize: 12.5, marginTop: 4 }}>
                         {data.is_carmichael === true
@@ -229,28 +232,26 @@ export function CarmichaelSection({ rounds }: CarmichaelSectionProps) {
                   <div className="fixed-outcome-row">
                     <div className="fixed-outcome-head">
                       <strong className="mono op-base">a = 2 (Ferma)</strong>
-                      <span className="status-inline probable">1 raunddan o‘tdi</span>
+                      <span className={`status-inline ${fixedResult.a2Trace.computed_pass ? 'probable' : 'composite'}`}>{fixedResult.a2Trace.computed_pass ? '1 raunddan o‘tdi' : 'Murakkablik guvohi'}</span>
                     </div>
                     <div className="fixed-outcome-math">
-                      {fixedResult.a2Trace.steps[3]?.value ?? '2^560 ≡ 1 (mod 561)'}
+                      {fixedResult.a2Trace.steps[3]?.value ?? fixedResult.a2Trace.steps.at(-1)?.value}
                     </div>
                     <div className="fixed-outcome-note">
-                      a = 2 asosida 2⁵⁶⁰ ≡ 1 (mod 561) tengligi bajariladi; bitta raund
-                      murakkablikni aniqlamadi.
+                      {fixedResult.a2Trace.steps.at(-1)?.explanation} {fixedResult.a2Trace.computed_pass ? 'Bitta raund tublikni isbotlamaydi.' : ''}
                     </div>
                   </div>
 
                   <div className="fixed-outcome-row">
                     <div className="fixed-outcome-head">
                       <strong className="mono op-base">a = 5 (Miller–Rabin)</strong>
-                      <span className="status-inline composite">Murakkablik guvohi</span>
+                      <span className={`status-inline ${fixedResult.a5Trace.computed_pass ? 'probable' : 'composite'}`}>{fixedResult.a5Trace.computed_pass ? '1 raunddan o‘tdi' : 'Murakkablik guvohi'}</span>
                     </div>
                     <div className="fixed-outcome-math">
-                      {fixedResult.a5Trace.steps[fixedResult.a5Trace.steps.length - 1]?.value ?? '67 ≠ 560 (mod 561)'}
+                      {fixedResult.a5Trace.steps.at(-2)?.value ?? fixedResult.a5Trace.steps.at(-1)?.value}
                     </div>
                     <div className="fixed-outcome-note">
-                      a = 5 asosida Miller–Rabin zanjiri 560 ga yetmagani uchun 561 ning
-                      murakkabligi isbotlandi.
+                      {fixedResult.a5Trace.steps.at(-1)?.explanation}
                     </div>
                   </div>
                 </div>

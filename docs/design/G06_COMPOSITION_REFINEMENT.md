@@ -1,0 +1,3 @@
+# G06 — Composition and microinteractions
+
+G05 3dbce13 verified by run 47796049591. Audit evidence: 390-math-studio (overlong example presets, clipped compact chain); 1440-math-studio (unbalanced chain, sticky rail overlap in captured state); 390-probability and 1440-benchmark. Refine only those problems and tab keyboard semantics, Carmichael result cards and responsive controls. Preserve previous API, exports, evidence and approved palette. Real chain remains backend-derived, no new packages. Gate: all cumulative tests, short chain visibility at all five widths, keyboard tabs and panels, real Carmichael 561 factorization and fixed witnesses, scoped axe. No production promotion.

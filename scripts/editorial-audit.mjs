@@ -63,6 +63,10 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  await explorer.locator('.trace-outcome.pass').waitFor();
  assert.deepEqual(await nodes.locator('.residue-node-value').allTextContents(),['3','9','13','16']);
  await nodes.last().click();
+ const compact=explorer.locator('.compact-chain');
+ assert.ok(await compact.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Compact residue chain must fit');
+ const allNodes=await nodes.evaluateAll(els=>els.map(el=>{const box=el.getBoundingClientRect();const parent=el.closest('.residue-chain').getBoundingClientRect();return box.left>=parent.left-1&&box.right<=parent.right+1}));
+ assert.ok(allNodes.every(Boolean),'Every short-chain node must be visible');
  await explorer.screenshot({path:'evidence/'+width+'-math-studio.png',animations:'disabled'});
  await explorer.getByRole('button',{name:/561 · a = 2/}).click();
  await explorer.locator('.trace-context').getByText('Ferma',{exact:true}).waitFor();
@@ -72,7 +76,9 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  await fs.writeFile('evidence/'+width+'-studio-axe.json',JSON.stringify(studioScan,null,2));
  assert.deepEqual(studioScan,[],JSON.stringify(studioScan));
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
- await page.getByRole('tab',{name:'Algoritmlar',exact:true}).click();
+ const mathTab=page.getByRole('tab',{name:'Matematik asos',exact:true});await mathTab.focus();await mathTab.press('ArrowRight');
+ assert.equal(await page.getByRole('tab',{name:'Algoritmlar',exact:true}).getAttribute('aria-selected'),'true');
+ assert.ok(await page.getByRole('tabpanel',{name:'Algoritmlar',exact:true}).isVisible());
  await page.getByText('Algoritmlar bo‘yicha natijalar').waitFor();
  assert.ok(await page.getByText('Ferma',{exact:true}).count()>0);
  assert.ok(await page.getByText('Miller–Rabin',{exact:true}).count()>0);
@@ -96,6 +102,17 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  const probabilityScan=await page.evaluate(async()=>{const r=await window.axe.run('.probability-studio',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
  await fs.writeFile('evidence/'+width+'-probability-axe.json',JSON.stringify(probabilityScan,null,2));assert.deepEqual(probabilityScan,[],JSON.stringify(probabilityScan));
  await probability.screenshot({path:'evidence/'+width+'-probability.png',animations:'disabled'});
+ const lab=page.locator('.carmichael-lab');
+ await lab.locator('.accordion-toggle').click();
+ await lab.getByRole('button',{name:'Tajribani boshlash'}).click();
+ await lab.locator('.factorization-readout').getByText('561 = 3 × 11 × 17',{exact:true}).waitFor();
+ await lab.getByRole('button',{name:'a = 2 va a = 5 asoslarini tekshirish'}).click();
+ await lab.locator('.fixed-outcome-list').waitFor();
+ assert.equal(await lab.locator('.fixed-outcome-row .status-inline').allTextContents().then(v=>v.join('|')),'1 raunddan o‘tdi|Murakkablik guvohi');
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+ const labScan=await page.evaluate(async()=>{const r=await window.axe.run('.carmichael-lab',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
+ await fs.writeFile('evidence/'+width+'-carmichael-axe.json',JSON.stringify(labScan,null,2));assert.deepEqual(labScan,[],JSON.stringify(labScan));
+ await lab.screenshot({path:'evidence/'+width+'-carmichael.png',animations:'disabled'});
  for(const [n,label,kind] of [['17','Aniq tub son','verified_prime'],['170141183460469231731687303715884105727','Ehtimoliy tub son','probably_prime']]){
  await input.fill(n);await page.getByRole('button',{name:'Sonni tekshirish',exact:true}).click();
  await page.locator('.verdict-banner.'+kind).getByRole('heading',{name:label,exact:true}).waitFor();
@@ -127,6 +144,7 @@ for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1440,960
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
  const benchmarkScan=await page.evaluate(async()=>{const r=await window.axe.run({include:[['.benchmark-console'],['.benchmark-visualization'],['.benchmark-statistics']]},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
  await fs.writeFile('evidence/'+width+'-benchmark-axe.json',JSON.stringify(benchmarkScan,null,2));assert.deepEqual(benchmarkScan,[],JSON.stringify(benchmarkScan));
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:'evidence/'+width+'-benchmark.png',fullPage:true,animations:'disabled'});
  assert.deepEqual(errors,[]);
  records.push({width,layout,axe:scan.map(v=>({id:v.id,count:v.nodes.length}))});

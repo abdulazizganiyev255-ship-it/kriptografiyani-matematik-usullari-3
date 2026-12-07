@@ -380,7 +380,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
         <div className="educational-panel">
           <InlineNotice
             variant="info"
-            message="O‘quv rejimi (deterministik misol): Bu iz siz tanlagan n va guvoh asos (a) uchun ta’limiy tahlil sifatida qurildi — tasodifiy tekshiruv raundi sifatida bajarilmagan."
+            message="O‘quv misoli: n va a ni o‘zingiz tanlaysiz. Bu tasodifiy tekshiruv raundi emas."
           />
 
           <form className="educational-form" onSubmit={handleEducationalSubmit}>
@@ -440,7 +440,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
             </button>
           </form>
 
-          <div className="preset-strip" style={{ marginTop: 12, paddingTop: 12 }}>
+          <div className="preset-strip educational-presets" aria-label="O‘quv misollari">
             <span className="preset-strip-label">O‘quv misollar:</span>
             {EDUCATIONAL_EXAMPLES.map(example => (
               <button
@@ -494,9 +494,9 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
             <div className="residue-chain-wrap" aria-label="Miller–Rabin kvadratlash modul qoldiqlari zanjiri">
               <div className="residue-chain-head">
                 <div><span className="studio-kicker">MODUL QOLDIQLARI</span><strong>Miller–Rabin kvadratlash zanjiri</strong></div>
-                <span>Qadamni tanlash uchun tugmani bosing</span>
+                <span>{residueChain.length <= 4 ? 'Qadamni tanlang' : 'Qadamni tanlang · zanjirni yon tomonga suring'}</span>
               </div>
-              <div className="residue-chain" role="group" aria-label="Qoldiq tugunlari">
+              <div className={`residue-chain ${residueChain.length <= 4 ? 'compact-chain' : 'long-chain'}`} role="group" aria-label="Qoldiq tugunlari">
                 {residueChain.map((node, index) => {
                   const isActive = safeStepIdx === node.stepIndex
                   const tagText =

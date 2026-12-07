@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, useState } from 'react'
 import { BookOpen, Play } from 'lucide-react'
 import { InlineNotice } from '../components/feedback/InlineNotice'
 import type { CheckResponse } from '../domain/contracts'
@@ -88,6 +88,17 @@ export function PrimalityPage({
     })
   }
 
+  function handleTabKeys(event: KeyboardEvent<HTMLDivElement>) {
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    if (current < 0) return
+    const next = event.key === 'ArrowRight' ? (current + 1) % buttons.length : event.key === 'ArrowLeft' ? (current + buttons.length - 1) % buttons.length : event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : -1
+    if (next < 0) return
+    event.preventDefault()
+    buttons[next].focus()
+    buttons[next].click()
+  }
+
   function handleCheck(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSubmitCheck()
@@ -156,11 +167,14 @@ export function PrimalityPage({
             <span>02 · O‘quv rejimi va nazariy tadqiqot</span>
           </div>
 
-          <div className="detail-tabs" role="tablist" aria-label="Boshlang‘ich tadqiqot bo‘limlari">
+          <div className="detail-tabs" role="tablist" onKeyDown={handleTabKeys} aria-label="Boshlang‘ich tadqiqot bo‘limlari">
             <button
               type="button"
               role="tab"
               aria-selected={activePreCheckView === 'math'}
+              id="pre-math-tab"
+              aria-controls="pre-math-panel"
+              tabIndex={activePreCheckView === 'math' ? 0 : -1}
               className={`detail-tab-btn ${activePreCheckView === 'math' ? 'active' : ''}`}
               onClick={() => setDetailView('math')}
             >
@@ -170,6 +184,9 @@ export function PrimalityPage({
               type="button"
               role="tab"
               aria-selected={activePreCheckView === 'probability'}
+              id="pre-probability-tab"
+              aria-controls="pre-probability-panel"
+              tabIndex={activePreCheckView === 'probability' ? 0 : -1}
               className={`detail-tab-btn ${activePreCheckView === 'probability' ? 'active' : ''}`}
               onClick={() => setDetailView('probability')}
             >
@@ -177,10 +194,12 @@ export function PrimalityPage({
             </button>
           </div>
 
+          {activePreCheckView !== 'math' && <div id="pre-math-panel" role="tabpanel" aria-labelledby="pre-math-tab" hidden />}
+          {activePreCheckView !== 'probability' && <div id="pre-probability-panel" role="tabpanel" aria-labelledby="pre-probability-tab" hidden />}
           {activePreCheckView === 'math' ? (
-            <RoundExplorer key="educational-only" data={null} />
+            <div id="pre-math-panel" role="tabpanel" aria-labelledby="pre-math-tab"><RoundExplorer key="educational-only" data={null} /></div>
           ) : (
-            <div className="observatory-stack">
+            <div id="pre-probability-panel" className="observatory-stack" role="tabpanel" aria-labelledby="pre-probability-tab">
               <ProbabilityExplorer initialK={safeRounds} />
               <CarmichaelSection rounds={safeRounds} />
             </div>
@@ -217,11 +236,14 @@ export function PrimalityPage({
             onOpenBenchmark={onOpenBenchmark}
           />
 
-          <div className="detail-tabs" role="tablist" aria-label="Natija tafsilotlari bo‘limlari">
+          <div className="detail-tabs" role="tablist" onKeyDown={handleTabKeys} aria-label="Natija tafsilotlari bo‘limlari">
             <button
               type="button"
               role="tab"
               aria-selected={detailView === 'math'}
+              id="result-math-tab"
+              aria-controls="result-math-panel"
+              tabIndex={detailView === 'math' ? 0 : -1}
               className={`detail-tab-btn ${detailView === 'math' ? 'active' : ''}`}
               onClick={() => setDetailView('math')}
             >
@@ -231,6 +253,9 @@ export function PrimalityPage({
               type="button"
               role="tab"
               aria-selected={detailView === 'algorithms'}
+              id="result-algorithms-tab"
+              aria-controls="result-algorithms-panel"
+              tabIndex={detailView === 'algorithms' ? 0 : -1}
               className={`detail-tab-btn ${detailView === 'algorithms' ? 'active' : ''}`}
               onClick={() => setDetailView('algorithms')}
             >
@@ -240,6 +265,9 @@ export function PrimalityPage({
               type="button"
               role="tab"
               aria-selected={detailView === 'probability'}
+              id="result-probability-tab"
+              aria-controls="result-probability-panel"
+              tabIndex={detailView === 'probability' ? 0 : -1}
               className={`detail-tab-btn ${detailView === 'probability' ? 'active' : ''}`}
               onClick={() => setDetailView('probability')}
             >
@@ -247,19 +275,22 @@ export function PrimalityPage({
             </button>
           </div>
 
+          {detailView !== 'math' && <div id="result-math-panel" role="tabpanel" aria-labelledby="result-math-tab" hidden />}
+          {detailView !== 'algorithms' && <div id="result-algorithms-panel" role="tabpanel" aria-labelledby="result-algorithms-tab" hidden />}
+          {detailView !== 'probability' && <div id="result-probability-panel" role="tabpanel" aria-labelledby="result-probability-tab" hidden />}
           {detailView === 'math' && (
-            <RoundExplorer key={`${result.n}:${result.k}`} data={result} />
+            <div id="result-math-panel" role="tabpanel" aria-labelledby="result-math-tab"><RoundExplorer key={`${result.n}:${result.k}`} data={result} /></div>
           )}
 
           {detailView === 'algorithms' && (
-            <div className="observatory-stack">
+            <div id="result-algorithms-panel" className="observatory-stack" role="tabpanel" aria-labelledby="result-algorithms-tab">
               <AlgorithmComparison results={result.algorithms} />
               <RuntimeChart results={result.algorithms} />
             </div>
           )}
 
           {detailView === 'probability' && (
-            <div className="observatory-stack">
+            <div id="result-probability-panel" className="observatory-stack" role="tabpanel" aria-labelledby="result-probability-tab">
               <ProbabilityExplorer initialK={safeRounds} />
               <CarmichaelSection rounds={safeRounds} />
             </div>

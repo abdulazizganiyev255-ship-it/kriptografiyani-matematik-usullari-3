@@ -1,0 +1,3 @@
+# G04 Mathematical visualization studio
+
+G03 base: 5a0f8ac; experimental branch pending cumulative acceptance. Design source: supplied HTML dark mathematical stage and paper controls. Goal: readable actual trace, distinguish mathematical pass from proof, avoid page jumps, full numeric disclosure. Components: trace context (mode, algorithm, n, a), actual round outcome, dark residue chain, responsive step navigation, optical formula inspector, reduced motion. No new packages, no backend modification. Gate: G01–G03 regression suite, real educational Miller–Rabin 561/a5 and 17/a3, Fermat 561/a2, exact residues, step navigation, scoped axe, five viewports and actual screenshots. Production unchanged.

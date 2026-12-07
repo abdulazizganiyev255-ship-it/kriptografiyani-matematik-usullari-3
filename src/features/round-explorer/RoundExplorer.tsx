@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Play, RotateCcw, ShieldAlert } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Play, RotateCcw, ShieldAlert } from 'lucide-react'
 import { MathFormula } from '../../components/controls/MathFormula'
 import { InlineNotice } from '../../components/feedback/InlineNotice'
 import type {
@@ -29,6 +29,8 @@ interface EducationalSpec {
 }
 
 const EDUCATIONAL_EXAMPLES: Array<{ label: string; n: string; a: string; algo: AlgorithmName }> = [
+  { label: '17 · a = 3', n: '17', a: '3', algo: 'Miller-Rabin' },
+  { label: '561 · a = 2', n: '561', a: '2', algo: 'Fermat' },
   { label: '561 · a = 5', n: '561', a: '5', algo: 'Miller-Rabin' },
   { label: '1105 · a = 5', n: '1105', a: '5', algo: 'Miller-Rabin' },
   { label: '1729 · a = 3', n: '1729', a: '3', algo: 'Fermat' },
@@ -156,7 +158,12 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
   useEffect(() => {
     const activeBtn = stepBtnRefs.current[safeStepIdx]
     if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-      activeBtn.scrollIntoView({ block: 'nearest' })
+      const list = activeBtn.closest('.trace-step-list')
+      if (list && list.scrollHeight > list.clientHeight) {
+        const delta = activeBtn.getBoundingClientRect().top - list.getBoundingClientRect().top
+        if (delta < 0) list.scrollTop += delta
+        else if (delta + activeBtn.offsetHeight > list.clientHeight) list.scrollTop += delta + activeBtn.offsetHeight - list.clientHeight
+      }
     }
   }, [safeStepIdx])
 
@@ -208,8 +215,8 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
 
   function handleKeyNavigation(event: KeyboardEvent<HTMLElement>) {
     if (steps.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return
-    const targetTag = (event.target as HTMLElement | null)?.tagName
-    if (targetTag === 'SELECT' || targetTag === 'INPUT' || targetTag === 'TEXTAREA') return
+    const target = event.target as HTMLElement | null
+    if (!target?.closest('.trace-step-list, .step-arrows, .residue-chain')) return
 
     if (event.key === 'ArrowRight') {
       event.preventDefault()
@@ -231,7 +238,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
   return (
     <section
       id="round-explorer"
-      className="surface-panel pg-enter"
+      className="surface-panel pg-enter math-studio"
       aria-label="Raund qadamlari tahlili"
       onKeyDown={handleKeyNavigation}
     >
@@ -250,6 +257,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
             <button
               type="button"
               className={mode === 'executed' ? 'active' : ''}
+              aria-pressed={mode === 'executed'}
               disabled={!hasExecutedData}
               title={!hasExecutedData ? 'Avval sonni tekshiring' : undefined}
               onClick={() => setMode('executed')}
@@ -259,13 +267,14 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
             <button
               type="button"
               className={mode === 'educational' ? 'active' : ''}
+              aria-pressed={mode === 'educational'}
               onClick={() => setMode('educational')}
             >
               O‘quv rejimi
             </button>
           </div>
 
-          <div className="operand-legend" aria-hidden="true">
+          <div className="operand-legend">
             <span>
               <i className="operand-swatch" style={{ background: 'var(--accent-primary)' }} />
               Asos (a)
@@ -433,6 +442,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
                 key={`${example.algo}-${example.n}-${example.a}`}
                 type="button"
                 className="preset-chip-btn"
+                aria-pressed={appliedEdu.n === example.n && appliedEdu.witnessA === example.a && appliedEdu.algorithm === example.algo}
                 onClick={() => applyEducationalExample(example)}
               >
                 <span className="mono">{example.label}</span>
@@ -465,13 +475,23 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
 
       {showTracePanel && trace && activeStep && substitution && (
         <>
+          <div className="trace-context">
+            <div><span>Hisoblash rejimi</span><strong>{mode === 'educational' ? 'O‘quv misoli' : 'Amaliy raund'}</strong></div>
+            <div><span>Algoritm</span><strong>{ALGO_LABELS[effectiveAlgorithm]}</strong></div>
+            <div><span>Son · n</span><code title={effectiveN}>{smallNumber(effectiveN, 12)}</code></div>
+            <div><span>Asos · a</span><code title={effectiveA}>{smallNumber(effectiveA, 12)}</code></div>
+          </div>
+          <div className={`trace-outcome ${trace.computed_pass ? 'pass' : 'fail'}`} role="status">
+            <strong>{trace.computed_pass ? 'Raund sinovdan o‘tdi' : 'Murakkablik guvohi topildi'}</strong>
+            <span>{trace.computed_pass ? 'Bu bitta raund natijasi, tublikning qat’iy isboti emas.' : 'Ushbu hisoblash murakkablikni tasdiqlaydi.'}</span>
+          </div>
           {residueChain.length > 0 && (
             <div className="residue-chain-wrap" aria-label="Miller–Rabin kvadratlash modul qoldiqlari zanjiri">
               <div className="residue-chain-head">
-                <strong>Miller–Rabin kvadratlash zanjiri (x₀ →² x₁ →² … mod n)</strong>
+                <div><span className="studio-kicker">MODUL QOLDIQLARI</span><strong>Miller–Rabin kvadratlash zanjiri</strong></div>
                 <span>Qadamni tanlash uchun tugmani bosing</span>
               </div>
-              <div className="residue-chain">
+              <div className="residue-chain" role="group" aria-label="Qoldiq tugunlari">
                 {residueChain.map((node, index) => {
                   const isActive = safeStepIdx === node.stepIndex
                   const tagText =
@@ -493,6 +513,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
                         onClick={() => setStep(node.stepIndex)}
                         aria-current={isActive ? 'step' : undefined}
                         title={`${node.label} = ${node.residue}`}
+                        aria-label={`${node.label} = ${smallNumber(node.residue, 8)}, ${tagText}`}
                       >
                         <span className="residue-node-label">{node.label}</span>
                         <span className="residue-node-value mono">{smallNumber(node.residue, 8)}</span>
@@ -519,7 +540,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
                   aria-current={index === safeStepIdx ? 'step' : undefined}
                 >
                   <span className="trace-step-idx">
-                    {index < safeStepIdx ? <Check size={12} aria-hidden="true" /> : index + 1}
+                    {index + 1}
                   </span>
                   <span>{item.title}</span>
                 </button>
@@ -597,6 +618,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
                       >
                         {smallNumber(activeStep.value, 28)}
                       </div>
+                      {activeStep.value.length > 60 && <details className="trace-full-value"><summary>To‘liq qiymat</summary><code>{activeStep.value}</code></details>}
                     </div>
                   </div>
 
@@ -614,7 +636,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
             </div>
           </div>
 
-          <div className="trace-nav-row">
+          <div className="trace-nav-row" role="group" aria-label="Qadamlarni boshqarish">
             <span className="tabular" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
               {safeStepIdx + 1}-qadam · jami {steps.length} ta (klaviatura: ← / →)
             </span>
@@ -673,6 +695,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
           <button
             type="button"
             className="text-link-btn"
+            aria-expanded={showTable}
             onClick={() => setShowTable(prev => !prev)}
           >
             {showTable ? 'Qadamlar jadvalini yashirish' : 'Barcha qadamlarni jadvalda ko‘rish'}

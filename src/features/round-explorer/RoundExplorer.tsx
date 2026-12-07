@@ -380,7 +380,7 @@ export function RoundExplorer({ data = null }: RoundExplorerProps) {
         <div className="educational-panel">
           <InlineNotice
             variant="info"
-            message="O‘quv misoli: n va a ni o‘zingiz tanlaysiz. Bu tasodifiy tekshiruv raundi emas."
+            message="O‘quv rejimi (deterministik misol): n va a ni o‘zingiz tanlaysiz. Bu tasodifiy tekshiruv raundi emas."
           />
 
           <form className="educational-form" onSubmit={handleEducationalSubmit}>
